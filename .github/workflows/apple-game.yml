@@ -86,7 +86,9 @@ jobs:
           test -d "$game"
           if [[ "$SDK" == macosx ]]; then
             binary="$game/Contents/MacOS/StuntRally3"; resources="$game/Contents/Resources"; platform=MACOS
-            test -x "$(dirname "$game")/SR-Editor3.app/Contents/MacOS/SR-Editor3"
+            editor="$(dirname "$game")/SR-Editor3.app"
+            test -x "$editor/Contents/MacOS/SR-Editor3"
+            ditto -c -k --keepParent "$editor" "$RUNNER_TEMP/SR-Editor3-macosx.zip"
           else
             binary="$game/StuntRally3"; resources="$game"; platform=IOS
             test -d "$game/Main.storyboardc"
@@ -101,4 +103,10 @@ jobs:
         with:
           name: StuntRally3-${{ matrix.sdk }}-arm64
           path: ${{ runner.temp }}/StuntRally3-${{ matrix.sdk }}.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: matrix.sdk == 'macosx'
+        with:
+          name: SR-Editor3-macosx-arm64
+          path: ${{ runner.temp }}/SR-Editor3-macosx.zip
           retention-days: 7

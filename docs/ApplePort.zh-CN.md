@@ -39,28 +39,32 @@ python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content
 | 3 ☐ | 增加面向 Apple 的 CMake 游戏 bundle；启用 C++17 和 Objective-C++。Mac 纳入 Cocoa 窗口 helper 并核对其命名空间；iOS 单独纳入 UIKit 入口、视图控制器、plist、启动资源和所需系统 frameworks，排除冲突入口。更新老工具链中的 armv7/i386 设定。 | Xcode 能分别列出游戏 scheme 并产出 macOS .app 和 iphoneos .app。关闭独立服务器/编辑器时，游戏本身的 ENet 和 GUI 仍正确链接。[CMake Apple 工具链文档](https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html#cross-compiling-for-ios-tvos-visionos-or-watchos) |
 | 4 ☐ | 对齐 `App → LoadSettings → createSystems → initialize → createScene` 的生命周期。桌面和 UIKit 都向游戏提供现行 App 指针。iOS 使用显示定时器推进帧；在桌面配置对话框出现之前选好 Metal。 | 全新安装、无用户配置时能进入游戏，退出赛道并重新进入不崩溃；后台恢复不重复建引擎。 |
 | 5 ☐ | 把步骤 1 的 config 和 data 一起作为只读 bundle 资源。集中处理 PATHS 和 Ogre 的资源根；用户设置、赛道和回放写持久目录，着色器缓存写可重建目录。排查插件和材质检索。 | 将 .app 移出源码目录再启动，日志能找到 resources3.cfg、车、天空、道路、声音和界面；保存和重启后，用户设置仍在。 |
-| 6 ☐ | Mac 先出游戏和桌面输入；iPhone 先出菜单、横屏和安全区，再把转向、油门、刹车、手刹的多指输入接到原动作通道。 | 在两端用同一辆 HI 起步、刹停、复位、通过检查点；手机能同时给油、转向、拉/放手刹，来电与切后台后不残留输入。 |
+| 6 ☐ | Mac 先出游戏和桌面输入；iPhone 已接入 UIKit 菜单触摸、横屏安全区、方向滑杆、油门、刹车、手刹和复位，仍需完整游戏和设备实测。 | 在两端用同一辆 HI 起步、刹停、复位、通过检查点；手机能同时给油、转向、拉/放手刹，来电与切后台后不残留输入。 |
 | 7 ☐ | 分项验证车漆、玻璃、阴影、地形、植被、湿路与音频。选配特效需要 Metal 实现或设备画质开关。 | 同一相机位置截图做两端对照，记录缺失材质与着色器日志。通过湿滑弯道，能听见引擎、轮胎，并在音频中断后恢复。 |
 | 8 ☐ | 在 Mac 单独构建 SR-Editor3，检查编辑器共享的渲染、GUI 和资源路径。修改一个赛道弯、保存为用户赛道；更换一辆车的贴图，带到 iPhone。 | 两端能加载同一份改动；新弯的位置、碰撞边界和车辆外观一致。保留原赛道副本。初版可重新打包，后续可加文件导入。 |
 
 ## 3. 两端的构建、启动与交付
 
-在 Mac 上可先从克隆目录执行 `tools/apple/check-sdk.sh` 重跑已通过的 SDK 检查。下面的整游戏命令从克隆目录的父目录执行，假设第 1 节生成了 apple-content，MAC_DEPS 和 IOS_DEPS 各自指向已适配目标 SDK 的 CMake 依赖安装前缀。完整构建仍待实测。
+从克隆目录运行 `tools/apple/check-sdk.sh` 可以重做资源路径和 iPhone SDK 测试。完整移植采用上游手工构建使用的 Ogre v3-0、MyGUI ogre3 两个分支的固定提交。构建脚本分别生成静态库，游戏直接使用同一套头文件和库。资源读写使用 Ogre 配套的 FreeImage。其余依赖由独立的 Apple vcpkg manifest 管理，目标包含 Bullet 文件导入、SDL2、OpenAL Soft 和 Boost.Thread。上文第 2 节的空框由完整目标和真机测试决定。
+
+以下命令从第 1 节克隆目录的父目录执行。需要 Apple Silicon Mac、完整 Xcode、Python 3、CMake 3.31 及 Ninja。CI 固定 CMake 3.31.6；可在单独的 Python 虚拟环境安装 `cmake==3.31.6 ninja==1.11.1.4`。首次构建要从源码编译引擎和依赖，完成后可增量构建。
 
 ```sh
-cmake -S stuntrally3 -B build-mac -G Xcode \
-  -DCMAKE_OSX_SYSROOT=macosx -DCMAKE_OSX_ARCHITECTURES=arm64 \
-  -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DSR_APPLE_CONTENT_DIR="$PWD/apple-content" \
-  -DCMAKE_PREFIX_PATH="$MAC_DEPS" -DBUILD_EDITOR=ON \
-  -DBUILD_GAME_SERVER=OFF -DBUILD_TRANSL_TOOL=OFF
-cmake -S stuntrally3 -B build-iphone -G Xcode \
-  -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
-  -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DSR_APPLE_CONTENT_DIR="$PWD/apple-content" \
-  -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_PREFIX_PATH="$IOS_DEPS" \
-  -DBUILD_EDITOR=OFF -DBUILD_GAME_SERVER=OFF -DBUILD_TRANSL_TOOL=OFF
-cmake --build build-mac --config Release --target StuntRally3 SR-Editor3
-open build-iphone/StuntRally3.xcodeproj
+git clone --depth 1 --branch 2024.11.16 https://github.com/microsoft/vcpkg.git apple-vcpkg
+export VCPKG_ROOT="$PWD/apple-vcpkg"
+"$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+
+# apple-content 由第 1 节的 stage-content.py 生成。
+for sdk in macosx iphoneos; do
+    stuntrally3/tools/apple/build-ogre.sh "$sdk" "$PWD/apple-work/engine"
+    prefix="$PWD/apple-work/engine/$sdk/install"
+    stuntrally3/tools/apple/build-mygui.sh "$sdk" "$prefix" "$PWD/apple-work/gui"
+    stuntrally3/tools/apple/build-game.sh "$sdk" "$prefix" "$PWD/apple-content" "$PWD/apple-work/game"
+done
+open apple-work/game/iphoneos/StuntRally3.xcodeproj
 ```
+
+Mac 的构建目标含游戏和 SR-Editor3。iPhone 默认执行无签名编译，以便 CI 检查 arm64、SDK、storyboard 和资源。通过 Xcode 安装到手机时，在 Signing & Capabilities 设置自己的 Team 和唯一的 Bundle Identifier；命令行重建支持 `SR_DEVELOPMENT_TEAM`。各阶段的记录和可下载产物位于 fork 的 [引擎构建](https://github.com/JiayuanZhu/stuntrally3/actions/workflows/apple-engine.yml) 和 [游戏构建](https://github.com/JiayuanZhu/stuntrally3/actions/workflows/apple-game.yml)。仅成功上传的 ZIP 才是该次构建产物，支持的机型和驱动效果以第 4 节实测为准。
 
 - [ ] **MacBook。** 在 Xcode 选择 My Mac，运行 StuntRally3；从 Finder 单独打开构建的应用，再运行编辑器。检查用户目录和首场比赛日志。把 Release .app 打成保留目录结构的 ZIP；若对外发布再处理发行签名与公证。
 - [ ] **iPhone。** 在游戏 target 的 Signing & Capabilities 选择自己的 Team、唯一 Bundle Identifier 和自动签名。连接并信任 iPhone，按系统提示开启 Developer Mode，在 Xcode 选该手机并运行。交付时记录 commit、机型、iOS 版本、签名渠道与所用资源版本。账号和签名材料保存在本机。[Apple 的设备运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)

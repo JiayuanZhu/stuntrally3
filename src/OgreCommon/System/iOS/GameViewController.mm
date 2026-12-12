@@ -29,11 +29,13 @@ THE SOFTWARE.
 #import "System/iOS/GameViewController.h"
 #import "System/iOS/AppDelegate.h"
 
-#import <simd/simd.h>
+#import "DrivingControls.h"
 
 #include <memory>
 #include "pch.h"
 #include "App.h"
+#include "CInput.h"
+#include "CGui.h"
 #include "enet-wrapper.hpp"
 #include <OgreWindow.h>
 
@@ -54,6 +56,7 @@ THE SOFTWARE.
     LogicSystem *_logicSystem;
     double _accumulator;
     CADisplayLink *_timer;
+    SRDrivingControls *_controls;
 
     double _timeSinceLast;
     CFTimeInterval _startTime;
@@ -119,6 +122,58 @@ THE SOFTWARE.
     renderWindow->getCustomAttribute( "UIView", &uiViewPtr );
     UIView *uiView = CFBridgingRelease( uiViewPtr );
     self.view = uiView;
+    _controls = [[SRDrivingControls alloc] initWithFrame:uiView.bounds];
+    _controls.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    __weak GameViewController *weakSelf = self;
+    _controls.drivingAction = ^(SRDrivingAction action, float value) {
+        [weakSelf setDrivingAction:action value:value];
+    };
+    _controls.menuPointer = ^(SRPointerPhase phase, CGPoint point) {
+        [weakSelf handleMenuPointer:phase point:point];
+    };
+    _controls.openMenu = ^{ [weakSelf openGameMenu]; };
+    [uiView addSubview:_controls];
+}
+
+- (void)setDrivingAction:(SRDrivingAction)action value:(float)value
+{
+    if (!_app || !_app->input) return;
+    CInput &input = *_app->input;
+    std::lock_guard<std::mutex> lock(input.mPlayerInputStateMutex);
+    switch (action) {
+        case SRThrottle: input.touchThrottle = value; break;
+        case SRBrake: input.touchBrake = value; break;
+        case SRHandbrake: input.touchHandbrake = value; break;
+        case SRSteer: input.touchSteer = value; break;
+        case SRRecover: input.touchRecover = value; break;
+    }
+}
+
+- (void)openGameMenu
+{
+    if (_app && _app->gui && !_app->IsFocGui()) {
+        [_controls releaseInputs];
+        _app->gui->toggleGui(true);
+    }
+}
+
+- (void)handleMenuPointer:(SRPointerPhase)phase point:(CGPoint)point
+{
+    if (!_app || !_app->mGui) return;
+    auto &input = MyGUI::InputManager::getInstance();
+    if (phase == SRPointerCancel) {
+        input._resetMouseFocusWidget();
+        return;
+    }
+    if (!_app->IsFocGui()) return;
+    const CGSize bounds = _controls.bounds.size;
+    if (bounds.width <= 0 || bounds.height <= 0) return;
+    const auto size = MyGUI::RenderManager::getInstance().getViewSize();
+    const int x = static_cast<int>(point.x * size.width / bounds.width);
+    const int y = static_cast<int>(point.y * size.height / bounds.height);
+    input.injectMouseMove(x, y, 0);
+    if (phase == SRPointerDown) input.injectMousePress(x, y, MyGUI::MouseButton::Left);
+    if (phase == SRPointerUp) input.injectMouseRelease(x, y, MyGUI::MouseButton::Left);
 }
 
 -(void)viewWillAppear:(BOOL)animated
@@ -134,8 +189,8 @@ THE SOFTWARE.
     // create a game loop timer using a display link
     _timer = [[UIScreen mainScreen] displayLinkWithTarget:self
                                                  selector:@selector(mainLoop)];
-    _timer.frameInterval = 1; //VSync to 60 FPS
-    [_timer addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSDefaultRunLoopMode];
+    _timer.preferredFramesPerSecond = 60;
+    [_timer addToRunLoop:[NSRunLoop mainRunLoop] forMode:NSRunLoopCommonModes];
 
     _timeSinceLast = 1.0 / 60.0;
     _startTime = CACurrentMediaTime();
@@ -143,6 +198,7 @@ THE SOFTWARE.
 
 -(void)viewWillDisappear:(BOOL)animated
 {
+    [_controls releaseInputs];
     if( _timer )
     {
         [_timer invalidate];
@@ -177,7 +233,8 @@ THE SOFTWARE.
     if( !_logicSystem )
         _graphicsSystem->finishFrame();
 
-    _accumulator += _timeSinceLast;
+    if (_logicSystem) _accumulator += _timeSinceLast;
+    _controls.driving = _app && _app->mGui && !_app->bLoading && !_app->IsFocGui();
 }
 
 @end

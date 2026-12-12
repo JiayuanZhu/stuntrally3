@@ -14,8 +14,8 @@ function(sr_configure_apple_bundle target)
         set(storyboard "${ios}/Resources/Main.storyboard")
         set_source_files_properties(${storyboard} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
         target_sources(${target} PRIVATE ${ios}/AppDelegate.mm ${ios}/GameViewController.mm
-            ${ios}/iOSUtils.mm ${storyboard})
-        target_compile_definitions(${target} PRIVATE SDL_MAIN_HANDLED)
+            ${ios}/iOSUtils.mm ${ios}/DrivingControls.mm ${storyboard})
+        target_compile_definitions(${target} PRIVATE SDL_MAIN_HANDLED SR_IOS)
         target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
         target_link_libraries(${target} PRIVATE "-framework UIKit" "-framework QuartzCore")
         set_target_properties(${target} PROPERTIES

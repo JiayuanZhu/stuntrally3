@@ -16,7 +16,8 @@ cd "$scratch"
 env -u STUNTRALLY3_DATA_ROOT HOME="$scratch/home" "$app/MacOS/Probe" "$res" "$scratch/home"
 test "$(cat "$scratch/home/Library/Application Support/stuntrally3/records/probe.txt")" = HI
 xcrun --sdk iphoneos clang++ -target arm64-apple-ios15.0 -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
-    -fobjc-arc "${sources[@]}" -framework UIKit -o "$scratch/ios-probe"
+    -fobjc-arc "${sources[@]}" "$root/src/OgreCommon/System/iOS/DrivingControls.mm" \
+    -framework UIKit -framework QuartzCore -o "$scratch/ios-probe"
 xcrun vtool -show-build "$scratch/ios-probe" | tee "$scratch/platform.txt"
 grep -Eq 'platform (IOS|2)$' "$scratch/platform.txt"
 xcrun ibtool --compile "$scratch/Main.storyboardc" --minimum-deployment-target 15.0 \

@@ -535,11 +535,34 @@ void GAME::UpdateCarInputs(CAR & car)
 		for (int a = 0; a < NumPlayerActions; ++a)
 			app->input->mPlayerInputState[i][a] = app->mInputCtrlPlayer[i]->getChannel(a)->getValue();
 	}
+    bool combinedPedals = app->mInputCtrlPlayer[id]->mbOneAxisThrottleBrake;
+#ifdef SR_IOS
+    if (id == 0)
+    {
+        const CInput &input = *app->input;
+        auto &channels = app->input->mPlayerInputState[id];
+        if (input.touchThrottle > 0 || input.touchBrake > 0)
+        {
+            if (combinedPedals)
+            {
+                const float axis = 2.f * channels[A_Throttle] - 1.f;
+                channels[A_Throttle] = std::max(0.f, axis);
+                channels[A_Brake] = std::max(0.f, -axis);
+                combinedPedals = false;
+            }
+            channels[A_Throttle] = std::max(channels[A_Throttle], input.touchThrottle);
+            channels[A_Brake] = std::max(channels[A_Brake], input.touchBrake);
+        }
+        if (input.touchSteer != 0.5f) channels[A_Steering] = input.touchSteer;
+        channels[A_HandBrake] = std::max(channels[A_HandBrake], input.touchHandbrake);
+        channels[A_LastChk] = std::max(channels[A_LastChk], input.touchRecover);
+    }
+#endif
 	carinputs = controls.second.ProcessInput(
 		app->input->mPlayerInputState[id], car.id,
 		car.GetSpeedDir(),
 		pSet->steer_range[si], pSet->sss_effect[si], pSet->sss_velfactor[si],
-		app->mInputCtrlPlayer[id]->mbOneAxisThrottleBrake,
+		combinedPedals,
 		forceBrake, app->bPerfTest, app->iPerfTestStage);
 
 	app->input->mPlayerInputStateMutex.unlock();

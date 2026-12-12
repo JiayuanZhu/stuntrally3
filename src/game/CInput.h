@@ -81,6 +81,10 @@ public:
 	//  Input
 	float mPlayerInputState[MAX_Players][NumPlayerActions];
 	std::mutex mPlayerInputStateMutex;
+#ifdef SR_IOS
+    // Written by UIKit and sampled with mPlayerInputStateMutex held.
+    float touchThrottle = 0, touchBrake = 0, touchHandbrake = 0, touchSteer = 0.5f, touchRecover = 0;
+#endif
 	
 	std::vector<InputAction> mInputActions;
 	std::vector<InputAction> mInputActionsPlayer[MAX_Players];
