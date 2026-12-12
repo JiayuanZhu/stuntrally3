@@ -30,5 +30,9 @@ args=()
 if [[ -n "${SR_DEVELOPMENT_TEAM:-}" ]]; then args+=("DEVELOPMENT_TEAM=$SR_DEVELOPMENT_TEAM" -allowProvisioningUpdates)
 elif [[ "$sdk" == iphoneos ]]; then args+=(CODE_SIGNING_ALLOWED=NO); fi
 targets=(StuntRally3)
-if [[ "$editor" == ON ]]; then targets+=(SR-Editor3); fi
+case "${5:-}" in
+    --game-only) ;;
+    "") if [[ "$editor" == ON ]]; then targets+=(SR-Editor3); fi ;;
+    *) echo "Unknown option: $5" >&2; exit 2 ;;
+esac
 cmake --build "$work/$sdk" --config Release --target "${targets[@]}" -- ${args[@]+"${args[@]}"}

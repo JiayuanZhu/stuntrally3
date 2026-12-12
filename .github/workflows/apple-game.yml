@@ -84,16 +84,13 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/engine"
           tar -xf "$RUNNER_TEMP/engine-archive/ogre-$SDK.tar.gz" -C "$RUNNER_TEMP/engine"
-          tools/apple/build-game.sh "$SDK" "$RUNNER_TEMP/engine" "$RUNNER_TEMP/content" "$RUNNER_TEMP/game"
+          tools/apple/build-game.sh "$SDK" "$RUNNER_TEMP/engine" "$RUNNER_TEMP/content" "$RUNNER_TEMP/game" --game-only
       - name: Verify binaries and bundled content
         run: |
           game=$(find "$RUNNER_TEMP/game/$SDK/bin" -name StuntRally3.app -type d)
           test -d "$game"
           if [[ "$SDK" == macosx ]]; then
             binary="$game/Contents/MacOS/StuntRally3"; resources="$game/Contents/Resources"; platform=MACOS
-            editor="$(dirname "$game")/SR-Editor3.app"
-            test -x "$editor/Contents/MacOS/SR-Editor3"
-            ditto -c -k --keepParent "$editor" "$RUNNER_TEMP/SR-Editor3-macosx.zip"
           else
             binary="$game/StuntRally3"; resources="$game"; platform=IOS
             test -d "$game/Main.storyboardc"
@@ -109,12 +106,6 @@ jobs:
           name: StuntRally3-${{ matrix.sdk }}-arm64
           path: ${{ runner.temp }}/StuntRally3-${{ matrix.sdk }}.zip
           retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: matrix.sdk == 'macosx'
-        with:
-          name: SR-Editor3-macosx-arm64
-          path: ${{ runner.temp }}/SR-Editor3-macosx.zip
-          retention-days: 7
       - name: Launch Mac game and load the Circle race
         if: matrix.sdk == 'macosx'
         run: |
@@ -126,6 +117,20 @@ jobs:
           name: macos-runtime-logs
           path: ${{ runner.temp }}/runtime
           if-no-files-found: ignore
+          retention-days: 7
+      - name: Build and package the Mac track editor
+        id: editor
+        if: always() && !cancelled() && matrix.sdk == 'macosx' && steps.nativebuild.outcome == 'success'
+        run: |
+          cmake --build "$RUNNER_TEMP/game/macosx" --config Release --target SR-Editor3
+          editor=$(find "$RUNNER_TEMP/game/macosx/bin" -name SR-Editor3.app -type d)
+          test -x "$editor/Contents/MacOS/SR-Editor3"
+          ditto -c -k --keepParent "$editor" "$RUNNER_TEMP/SR-Editor3-macosx.zip"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.editor.outcome == 'success'
+        with:
+          name: SR-Editor3-macosx-arm64
+          path: ${{ runner.temp }}/SR-Editor3-macosx.zip
           retention-days: 7
       - name: Verify the installed engine with the game plugin loader
         if: always() && (steps.nativebuild.outcome == 'failure' || steps.nativebuild.outcome == 'success')

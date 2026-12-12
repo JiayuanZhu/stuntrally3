@@ -176,7 +176,7 @@ void App::AlignTerToRoad()
 
 
 	//  update terrain
-	scn->ter->dirtyRect(Rect(0,0,1,1));
+	scn->ter->dirtyRect(Ogre::Rect(0,0,1,1));
 	scn->UpdBlendmap();
 	bTerUpd = true;
 
@@ -246,7 +246,7 @@ void App::AlignHorizonToTer()
 	}	}
 
 	//  update cur terrain
-	scn->ter->dirtyRect(Rect(0,0,1,1));
+	scn->ter->dirtyRect(Ogre::Rect(0,0,1,1));
 	scn->UpdBlendmap();
 	bTerUpd = true;
 }

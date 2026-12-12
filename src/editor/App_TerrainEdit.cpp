@@ -401,7 +401,7 @@ void App::UpdTerGenPrv(bool first)
 
 ///  get edit rect
 //-----------------------------------------------------------------------------------------------
-bool App::GetEditRect(Vector3& pos, Rect& rcBrush, Rect& rcMap, int size,  int& cx, int& cy)
+bool App::GetEditRect(Vector3& pos, Ogre::Rect& rcBrush, Ogre::Rect& rcMap, int size,  int& cx, int& cy)
 {
 	float tws = scn->td->fTerWorldSize;
 	int t = scn->ter->getSize(); //scn->sc->td.iTerSize;
@@ -412,8 +412,8 @@ bool App::GetEditRect(Vector3& pos, Rect& rcBrush, Rect& rcMap, int size,  int& 
 
 	int brS = (int)curBr().size;
 	float hBr = brS * 0.5f;
-	rcMap = Rect(mapX-hBr, mapY-hBr, mapX+hBr, mapY+hBr);
-	rcBrush = Rect(0,0, brS,brS);
+	rcMap = Ogre::Rect(mapX-hBr, mapY-hBr, mapX+hBr, mapY+hBr);
+	rcBrush = Ogre::Rect(0,0, brS,brS);
 	cx = 0;  cy = 0;
 
 	if (rcMap.left < 0)  // trim
@@ -459,7 +459,7 @@ bool App::GetEditRect(Vector3& pos, Rect& rcBrush, Rect& rcMap, int size,  int& 
 //-----------------------------------------------------------------------------------------------
 void App::Deform(Vector3 &pos, float dtime, float brMul)
 {
-	Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
+	Ogre::Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
 	if (!GetEditRect(pos, rcBrush, rcMap, size, cx,cy))
 		return;
 	// LogO(iToStr(rcMap.top)+" "+iToStr(rcMap.bottom)+" "+iToStr(rcMap.left)+" "+iToStr(rcMap.right));
@@ -492,7 +492,7 @@ void App::Deform(Vector3 &pos, float dtime, float brMul)
 //-----------------------------------------------------------------------------------------------
 void App::Height(Vector3 &pos, float dtime, float brMul)
 {
-	Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
+	Ogre::Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
 	if (!GetEditRect(pos, rcBrush, rcMap, size, cx,cy))
 		return;
 	
@@ -534,7 +534,7 @@ void App::Smooth(Vector3 &pos, float dtime)
 
 void App::CalcSmoothFactor(Vector3 &pos, float& avg, int& sample_count)
 {
-	Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
+	Ogre::Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
 	if (!GetEditRect(pos, rcBrush, rcMap, size, cx,cy))
 		return;
 	
@@ -557,7 +557,7 @@ void App::CalcSmoothFactor(Vector3 &pos, float& avg, int& sample_count)
 //-----------------------------------------------------------------------------------------------
 void App::SmoothTer(Vector3 &pos, float avg, float dtime)
 {
-	Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
+	Ogre::Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
 	if (!GetEditRect(pos, rcBrush, rcMap, size, cx,cy))
 		return;
 	
@@ -592,7 +592,7 @@ void App::SmoothTer(Vector3 &pos, float avg, float dtime)
 //-----------------------------------------------------------------------------------------------
 void App::Filter(Vector3 &pos, float dtime, float brMul)
 {
-	Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
+	Ogre::Rect rcBrush, rcMap;  int cx,cy, size = scn->ter->getSize();
 	if (!GetEditRect(pos, rcBrush, rcMap, size, cx,cy))
 		return;
 	
