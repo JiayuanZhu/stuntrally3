@@ -8,10 +8,11 @@
 |---|---|---|
 | 游戏路径模块和 UIKit 触控代码的 SDK 检查 | 运行路径读写检查 | 触控代码链接、storyboard 编译；真机输入待测。[日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48953907830) |
 | 游戏通用库（物理、音频、输入、网络、配置） | 已按目标 SDK 构建 | 已按目标 SDK 构建。使用 Bullet 3.25（extras）、SDL 2.30.9、OpenAL Soft 1.23.1、Ogg 1.3.5、Vorbis 1.3.7、ENet 1.3.18、Boost 1.86.0、TinyXML2 10.0.0。旧尝试最后停在下载引擎包，依赖编译步骤均通过。[两端构建记录](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48953498926) |
+| Ogre-Next 和 MyGUI 静态库 | 15 个库共 1,098 个 Mach-O 对象，全部为 arm64 macOS | 15 个库共 1,100 个 Mach-O 对象，全部为 arm64 iOS。[引擎产物](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954140274) |
+| 游戏插件加载器与 Metal | 已运行原生测试程序，Ogre 成功注册 Metal Rendering Subsystem | 相同测试程序已链接；Mach-O 平台标识为 IOS。[插件测试日志，见两个任务最后一步](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954470225) |
+| 游戏内容包 | 三条赛道有原版预览图；实际检查配置列出的 56 个资源目录，以及程序脚本引用的 38 个不同的 Metal 源文件 | 使用同一套资源；还需在手机上实际编译着色器、绘制画面。 |
 
-引擎安装包已生成。两个 SDK 各包含 15 个静态库，其中有 OgreMain、Metal、PBS、Unlit、Overlay、PlanarReflections、ParticleFX、MyGUI、FreeType 和 FreeImage。逐一检查包内的 Mach-O 对象，macOS 的 1,098 个对象与 iPhoneOS 的 1,100 个对象均为 arm64 且平台标记正确。两个 SDK 都已用这些静态库链接出包含游戏插件加载器的测试程序。原引擎任务最后在 lipo 命令参数顺序处报错，修复后的命令已加入整游戏构建。[两套安装包与链接日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954140274)
-
-游戏和编辑器的 Xcode 工程已能够配置，首轮整游戏编译在两个平台都发现了同一处源码错误。原 numprocessors.h 把系统头放在 C++ 命名空间内，导致物理模块访问不到 gettimeofday。fork 已修复并启动整游戏复测。能否进入菜单、载入赛道和完成一圈仍需要分别验证。[首轮整游戏编译](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954034215) · [修复后构建](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954470225)
+Xcode 已能生成项目。编译整游戏时发现并修复了物理模块中系统头文件的作用域问题，以及 HUD 排序比较器不接受 const 对象的问题。游戏菜单、赛道载入及真机操控分别验收。[整游戏复测记录](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954904119)
 
 ## 1. 在 MacBook 上准备源码和内容
 
@@ -43,7 +44,7 @@ python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content
 
 | 顺序 | 工作 | 完成条件 |
 |---|---|---|
-| 1 ☐ | 在同一台 Mac 上建立共同的依赖版本清单；为 macosx/arm64 和 iphoneos/arm64 分配各自的构建目录和安装前缀。模拟器需要第三套库。逐一构建 Ogre-Next 3、MyGUI-next、Bullet＋Importer、SDL2、OpenAL Soft、Ogg/Vorbis、Boost、ENet、TinyXML2、RapidJSON；核对 Threads 和图片/字体依赖。 | 记录 Xcode、SDK、各依赖提交与补丁。用独立目标分别链接两套产物，用 `xcrun vtool -show-build` 检查最终 Mach-O 的平台。两个目标虽然都是 arm64，macOS 库仍然不能链接进 iPhone App。 |
+| 1 ☑ | 使用固定的依赖版本清单；为 macosx/arm64 和 iphoneos/arm64 分配各自的构建目录和安装前缀。模拟器需要第三套库。逐一构建 Ogre-Next 3、MyGUI-next、Bullet＋Importer、SDL2、OpenAL Soft、Ogg/Vorbis、Boost、ENet、TinyXML2、RapidJSON；核对 Threads 和图片/字体依赖。 | 记录 Xcode、SDK、各依赖提交与补丁。用独立目标分别链接两套产物，用 `xcrun vtool -show-build` 检查最终 Mach-O 的平台。两个目标虽然都是 arm64，macOS 库仍然不能链接进 iPhone App。 |
 | 2 ☐ | 先用对应 Ogre 版本的 Metal 示例验证两套依赖；保留项目实际需要的 PBS、Unlit、Overlay、ParticleFX 与地形相关组件。 | Mac 窗口和 iPhone 真机都出现第一帧，日志记录 Metal renderer 和设备名。这一步的截图只作为引擎验证。[Ogre iOS 构建](https://ogrecave.github.io/ogre-next/api/3.0/_setting_up_ogre_i_o_s.html) |
 | 3 ☐ | 增加面向 Apple 的 CMake 游戏 bundle；启用 C++17 和 Objective-C++。Mac 纳入 Cocoa 窗口 helper 并核对其命名空间；iOS 单独纳入 UIKit 入口、视图控制器、plist、启动资源和所需系统 frameworks，排除冲突入口。更新老工具链中的 armv7/i386 设定。 | Xcode 能分别列出游戏 scheme 并产出 macOS .app 和 iphoneos .app。关闭独立服务器/编辑器时，游戏本身的 ENet 和 GUI 仍正确链接。[CMake Apple 工具链文档](https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html#cross-compiling-for-ios-tvos-visionos-or-watchos) |
 | 4 ☐ | 对齐 `App → LoadSettings → createSystems → initialize → createScene` 的生命周期。桌面和 UIKit 都向游戏提供现行 App 指针。iOS 使用显示定时器推进帧；在桌面配置对话框出现之前选好 Metal。 | 全新安装、无用户配置时能进入游戏，退出赛道并重新进入不崩溃；后台恢复不重复建引擎。 |
@@ -78,6 +79,19 @@ Mac 的构建目标含游戏和 SR-Editor3。iPhone 默认执行无签名编译�
 - [ ] **MacBook。** 在 Xcode 选择 My Mac，运行 StuntRally3；从 Finder 单独打开构建的应用，再运行编辑器。检查用户目录和首场比赛日志。把 Release .app 打成保留目录结构的 ZIP；若对外发布再处理发行签名与公证。
 - [ ] **iPhone。** 在游戏 target 的 Signing & Capabilities 选择自己的 Team、唯一 Bundle Identifier 和自动签名。连接并信任 iPhone，按系统提示开启 Developer Mode，在 Xcode 选该手机并运行。交付时记录 commit、机型、iOS 版本、签名渠道与所用资源版本。账号和签名材料保存在本机。[Apple 的设备运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
 - [ ] **后续重建。** 修改车模、贴图或赛道后，更新 apple-content，对两个应用执行 Xcode 的 Clean Build Folder 再 Build，使资源复制步骤重新执行，在两台设备上记录同样的测试段。对外分发前逐项核对模型、声音、贴图来源，保留随附署名。[上游资产说明](data.md)
+
+### 把自己的车身涂装和赛道带到两端
+
+- **改 HI 车身。** 在自己的 Git 分支修改 `data/cars/HI/textures/HI_body_red.png`。这是 `data/materials/Pbs/vehicle.material.json` 中 `HI_0` 的 diffuse 贴图。先添加一处醒目的车门标记，保留图片尺寸和透明通道。车身网格是同目录上一级的 `HI_body.mesh`；轮胎抓地力、悬挂等参数另存在 `data/carsim/normal/cars/HI.car`。先只改贴图，就能分别检验涂装及原车的漂移手感。
+- **改圆环赛道。** 在 Mac 编辑器里把 TestC1-Circle 另存为 `My-Circle`，移动一个弯并保存预览。编辑器写入 `~/Library/Application Support/stuntrally3/tracks/My-Circle/`。随整个目录复制道路、场景、高度图、对象与预览；游戏界面扫描赛道目录中的 `scene.xml`。
+- **重新打包。** 从第 1 节的父目录执行以下命令，为本次涂装和赛道生成新资源目录。将第 3 节两个 SDK 的 `build-game.sh` 内容参数改为 `"$PWD/apple-content-custom"`，在 Xcode 中清理并重建游戏。先在 Mac 选择 HI 和 My-Circle，再到签名安装的 iPhone 上核对同一标记、弯道和碰撞。此验收待设备实测。
+
+```sh
+python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content-custom
+track_source="$HOME/Library/Application Support/stuntrally3/tracks/My-Circle"
+cp -R "$track_source" apple-content-custom/data/tracks/
+cp "$track_source/preview/view.jpg" apple-content-custom/data/tracks/_previews/My-Circle.jpg
+```
 
 ## 4. 设备验收记录
 
