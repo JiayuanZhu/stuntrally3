@@ -1,0 +1,20 @@
+name: Apple SDK checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  bundle-paths:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            tools/apple
+            src/vdrift
+            src/OgreCommon/System/iOS
+            config
+            data/carsim/normal/cars
+      - run: xcodebuild -version
+      - run: tools/apple/check-sdk.sh

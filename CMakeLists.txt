@@ -59,6 +59,12 @@ set( EXECUTABLE_OUTPUT_PATH "${CMAKE_CURRENT_SOURCE_DIR}/bin/${CMAKE_BUILD_TYPE}
 
 #  Set CXX compile flags
 set(CMAKE_CXX_STANDARD 17)
+if(APPLE)
+    enable_language(OBJCXX)
+    set(CMAKE_OBJCXX_STANDARD 17)
+    set(SR_APPLE_CONTENT_DIR "" CACHE PATH "Prepared Stunt Rally data and config directory")
+    set(SR_APPLE_BUNDLE_PREFIX "org.stuntrally" CACHE STRING "Bundle identifier prefix")
+endif()
 
 if (CMAKE_COMPILER_IS_GNUCXX)
     message(STATUS "GCC detected, adding compile flags")
@@ -116,6 +122,13 @@ set( COMMON_SRC_DIRS
 	./src/vdrift
 )
 
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    list(REMOVE_ITEM COMMON_SRC_DIRS ./src/OgreCommon/System/Desktop)
+    if(BUILD_EDITOR)
+        message(FATAL_ERROR "Use -DBUILD_EDITOR=OFF for iOS. The track editor targets desktop.")
+    endif()
+endif()
+
 #  game
 set( GAME_SRC_DIRS ${COMMON_SRC_DIRS} )
 list( APPEND GAME_SRC_DIRS ./src/game )
@@ -161,6 +174,11 @@ foreach( EXE ${EXE_LIST} )
 
     #  exe  ----
     add_executable(${EXE} WIN32 ${EXE_SOURCES})
+
+    if(APPLE)
+        include(AppleBundle)
+        sr_configure_apple_bundle(${EXE})
+    endif()
 
     # Generate source groups for use in IDEs
     source_group(TREE ${CMAKE_CURRENT_LIST_DIR} FILES ${EXE_SOURCES})

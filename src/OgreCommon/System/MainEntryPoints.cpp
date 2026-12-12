@@ -37,6 +37,25 @@ using namespace std;
 double MainEntryPoints::Frametime = 1.0 / 60.0;
 
 
+//**  cmd line args
+Args MainEntryPoints::args;
+
+bool Args::has(const string& s) const
+{
+	for (const auto& a : all)
+		// if (a.find(s) != string::npos)  // s inside
+		if (a == s)  // exact
+			return true;
+
+	return false;
+}
+void Args::set(const string& s)
+{
+	all.clear();
+	all.push_back(s);
+}
+
+
 void Args::Common(bool ed)
 {
 	cout << "  ? or help - Displays this info\n";

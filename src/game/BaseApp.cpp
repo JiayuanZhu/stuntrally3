@@ -191,8 +191,8 @@ void BaseApp::updMouse()
 	if (gui)  showMouse();
 	else      hideMouse();
 
+#if OGRE_USE_SDL2 && !defined(DEBUG)
 	auto* inp = mGraphicsSystem->getInputHandler();
-#ifndef DEBUG
 	inp->setGrabMousePointer( pSet->mouse_capture && !gui );
 	inp->setMouseRelative( pSet->mouse_capture && !gui );
 #endif

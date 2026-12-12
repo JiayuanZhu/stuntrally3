@@ -343,6 +343,7 @@ void CGuiCom::cmbScreenRes(Cmb c, size_t id)
 
 void CGuiCom::btnResChng(WP)  // almost ok
 {
+#if OGRE_USE_SDL2
 	int x,y;
 	String sMode = getScreenRes(&x, &y);
 	setRScfg("Video Mode", sMode);
@@ -368,5 +369,6 @@ void CGuiCom::btnResChng(WP)  // almost ok
 		fullscreen, fullscreen, 0, x, y,
 		0, 0);	*/
 	
+#endif
 	// todo: resize Gui, Hud ..!
 }

@@ -31,6 +31,10 @@ THE SOFTWARE.
 
 #import <simd/simd.h>
 
+#include <memory>
+#include "pch.h"
+#include "App.h"
+#include "enet-wrapper.hpp"
 #include <OgreWindow.h>
 
 #include "GraphicsSystem.h"
@@ -42,6 +46,8 @@ THE SOFTWARE.
 
 @implementation GameViewController
 {
+    std::unique_ptr<App> _app;
+    std::unique_ptr<net::ENetContainer> _network;
     GameState *_graphicsGameState;
     GraphicsSystem *_graphicsSystem;
     GameState *_logicGameState;
@@ -77,6 +83,8 @@ THE SOFTWARE.
     _graphicsSystem = 0;
     _logicGameState = 0;
     _logicSystem = 0;
+    _app.reset();
+    _network.reset();
 }
 
 -(void)viewDidLoad
@@ -85,7 +93,10 @@ THE SOFTWARE.
 
     if( !_graphicsSystem )
     {
-        MainEntryPoints::createSystems( &_graphicsGameState, &_graphicsSystem,
+        _app = std::make_unique<App>();
+        _app->LoadSettings();
+        _network = std::make_unique<net::ENetContainer>();
+        MainEntryPoints::createSystems( _app.get(), &_graphicsGameState, &_graphicsSystem,
                                         &_logicGameState, &_logicSystem );
         _graphicsSystem->initialize( MainEntryPoints::getWindowTitle() );
         if( _logicSystem )

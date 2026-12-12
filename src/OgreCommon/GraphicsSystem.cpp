@@ -213,6 +213,13 @@ void GraphicsSystem::initialize( const String &windowTitle )
 	}
 
 	//  🪟📄 Config Dialog  --------
+#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS || OGRE_PLATFORM == OGRE_PLATFORM_APPLE
+    RenderSystem *metal = mRoot->getRenderSystemByName("Metal Rendering Subsystem");
+    if( !metal )
+        OGRE_EXCEPT( Exception::ERR_RENDERINGAPI_ERROR, "OGRE Metal renderer is unavailable",
+                     "GraphicsSystem::initialize" );
+    mRoot->setRenderSystem(metal);
+#else
 	if( mAlwaysAskForConfig || !mRoot->restoreConfig() )
 	{
 		if( !mRoot->showConfigDialog() )
@@ -221,6 +228,8 @@ void GraphicsSystem::initialize( const String &windowTitle )
 			return;
 		}
 	}
+
+#endif
 
 	//  disable sRGB Gamma Conversion !
 #ifdef DISABLE_SRGB
@@ -235,14 +244,6 @@ void GraphicsSystem::initialize( const String &windowTitle )
 #endif
 
 	//  vulkan, metal-
-#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS
-	if(!mRoot->getRenderSystem())
-	{
-		RenderSystem *renderSystem =
-				mRoot->getRenderSystemByName( "Metal Rendering Subsystem" );
-		mRoot->setRenderSystem( renderSystem );
-	}
-#endif
 #if OGRE_PLATFORM == OGRE_PLATFORM_ANDROID
 	if( !mRoot->getRenderSystem() )
 	{
@@ -263,7 +264,7 @@ void GraphicsSystem::initialize( const String &windowTitle )
 
 #if OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS
 	{
-		Vector2 screenRes = iOSUtils::getScreenResolutionInPoints();
+		Vector2 screenRes = Demo::iOSUtils::getScreenResolutionInPoints();
 		width = static_cast<int>( screenRes.x );
 		height = static_cast<int>( screenRes.y );
 	}
@@ -334,7 +335,7 @@ void GraphicsSystem::initialize( const String &windowTitle )
 	#endif
 	#if defined(SDL_VIDEO_DRIVER_COCOA)
 	case SDL_SYSWM_COCOA:
-		winHandle  = StringConverter::toString(WindowContentViewHandle(wmInfo));
+		winHandle  = StringConverter::toString(Demo::WindowContentViewHandle(wmInfo));
 		break;
 	#endif
 	#if defined(SDL_VIDEO_DRIVER_X11)
@@ -554,16 +555,9 @@ void GraphicsSystem::handleWindowEvent( const SDL_Event& evt )
 void GraphicsSystem::addResourceLocation( const String &archName, const String &typeName,
 											const String &secName )
 {
-#if (OGRE_PLATFORM == OGRE_PLATFORM_APPLE) || (OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS)
-	// OS X does not set the working directory relative to the app,
-	// In order to make things portable on OS X we need to provide
-	// the loading with it's own bundle path location
-	ResourceGroupManager::getSingleton().addResourceLocation(
-				String( macBundlePath() + "/" + archName ), typeName, secName );
-#else
+// setupResources already supplies a path rooted at PATHS::Data().
 	ResourceGroupManager::getSingleton().addResourceLocation(
 				archName, typeName, secName);
-#endif
 }
 
 //  📄 setup resources

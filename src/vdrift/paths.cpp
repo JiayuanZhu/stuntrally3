@@ -1,4 +1,9 @@
-#include "pch.h"
+#include <vector>
+#include <cstdlib>
+#ifdef __APPLE__
+#include <TargetConditionals.h>
+#include <mach-o/dyld.h>
+#endif
 /// Big portions of this file are borrowed and adapted from Performous under GPL (https://performous.org)
 
 #include "paths.h"
@@ -86,11 +91,13 @@ void PATHS::Init(bool log_paths)
 			char *homedir = getenv("USERPROFILE");
 			if (homedir == NULL) homedir = "data"; // WIN 9x/Me
 		#endif
-		home_dir += homedir;
+		if (homedir) home_dir += homedir;
 	}
 
 	// Find user's config dir
-	#ifndef _WIN32 // POSIX
+	#if defined(__APPLE__)
+	user_config = (fs::path(home_dir) / "Library/Application Support" / stuntrally3 / "config").string();
+	#elif !defined(_WIN32) // POSIX
 	{
 		char const* conf = getenv("XDG_CONFIG_HOME");
 		if (conf) user_config = (fs::path(conf) / stuntrally3).string();
@@ -121,6 +128,8 @@ void PATHS::Init(bool log_paths)
 	// Find user's data dir (for additional data)
 	#ifdef _WIN32
 	user_data = user_config;  // APPDATA/stuntrally3
+	#elif defined(__APPLE__)
+	user_data = (fs::path(home_dir) / "Library/Application Support" / stuntrally3).string();
 	#else
 	{
 		char const* xdg_data_home = getenv("XDG_DATA_HOME");
@@ -149,10 +158,22 @@ void PATHS::Init(bool log_paths)
 	// Find game data dir and defaults config dir
 	char *datadir = getenv("STUNTRALLY3_DATA_ROOT");
 	if (datadir)
+	{
 		game_data = string(datadir);
+		game_config = (fs::path(datadir).parent_path() / "config").string();
+	}
 	else
 	{	fs::path shareDir = SHARED_DATA_DIR;
 		Paths dirs;
+#ifdef __APPLE__
+#if TARGET_OS_IPHONE
+		const fs::path resources = exe.parent_path();
+#else
+		const fs::path resources = exe.parent_path().parent_path() / "Resources";
+#endif
+		dirs.push_back(resources / "data");
+		dirs.push_back(resources);
+#endif
 
 		// todo: Adding users data dir?
 		//dirs.push_back(user_data_dir);
@@ -206,6 +227,8 @@ void PATHS::Init(bool log_paths)
 	//  Find cache dir
 	#ifdef _WIN32
 	cache_dir = user_config + "/cache";  // APPDATA/stuntrally3/cache
+	#elif defined(__APPLE__)
+	cache_dir = (fs::path(home_dir) / "Library/Caches" / stuntrally3).string();
 	#else
 	char const* xdg_cache_home = getenv("XDG_CACHE_HOME");
 	cache_dir = (xdg_cache_home ? xdg_cache_home / stuntrally3
@@ -344,7 +367,6 @@ namespace
 	}
 
 #elif defined(__APPLE__)
-	#include <mach-o/dyld.h>
 	fs::path execname()
 	{
 		char buf[1024];
@@ -399,6 +421,7 @@ namespace
 }
 
 
+#ifndef __APPLE__  // Apple uses Foundation and the platform workspace APIs.
 //  Open web browser with Url
 void PATHS::OpenUrl(const string& url)
 {
@@ -427,3 +450,5 @@ void PATHS::OpenBin(const string& cmd, const string& path)
 	system(cmd.c_str());  // no path, uses pwd?
 #endif
 }
+
+#endif
