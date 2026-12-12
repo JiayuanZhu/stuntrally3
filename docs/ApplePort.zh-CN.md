@@ -66,7 +66,7 @@ GitHub Actions 会把可下载的应用保留 7 天。登录 GitHub，打开对�
 | 构建产物 | 平台与运行方式 |
 |---|---|
 | [StuntRally3 macOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610236578) | Apple Silicon，macOS 13.0 起，原生 arm64。已通过圆环赛道加载测试。解压后用 Finder 打开。这是采用 ad hoc 签名的开发构建；如需本机开发签名，可按下方步骤在 Xcode 运行。 |
-| [StuntRally3 iPhoneOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955421080/artifacts/16608839066) | 原生 iPhoneOS arm64，最低 iOS 15.0，SDK 18.5。此旧包仅作编译、架构与资源核验；部署请使用包含 `e61f8b7` 修复的源码和下方 Xcode 签名流程。 |
+| [StuntRally3 iPhoneOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48960805979/artifacts/16610804834) | 原生 iPhoneOS arm64，最低 iOS 15.0。已核对可执行文件、storyboard、HI 车和圆环赛道资源；包含模拟器通过比赛验证的修复。此包无签名，安装到自己的手机请按下方步骤构建并签名。 |
 | [SR-Editor3](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48958221594/artifacts/16610751246) | Mac 赛道编辑器单独打包；与游戏放在同一个目录可供游戏启动。 |
 
 从克隆目录运行 `tools/apple/check-sdk.sh` 可以重做资源路径和 iPhone SDK 测试。完整移植采用上游手工构建使用的 Ogre v3-0、MyGUI ogre3 两个分支的固定提交。构建脚本分别生成静态库，游戏直接使用同一套头文件和库。资源读写使用 Ogre 配套的 FreeImage。其余依赖由独立的 Apple vcpkg manifest 管理，目标包含 Bullet 文件导入、SDL2、OpenAL Soft 和 Boost.Thread。上文第 2 节的空框由完整目标和真机测试决定。
@@ -94,7 +94,7 @@ open apple-work/game/macosx/bin/Release/StuntRally3.app
 open apple-work/game/macosx/bin/Release/SR-Editor3.app
 ```
 
-**部署到自己的 iPhone。** 完成 iphoneos 构建后，打开生成的工程，选择 StuntRally3 游戏 scheme、签名 Team 和连接的 iPhone，按 ⌘R。Xcode 会构建、安装并启动游戏。
+**部署到自己的 iPhone。** 完成 iphoneos 构建后，打开生成的工程，选择 StuntRally3 游戏 scheme。在 Product → Scheme → Edit Scheme → Run → Info 将 Build Configuration 设为 Release，与上面编译的依赖和验证过的游戏配置一致。选择签名 Team 和连接的 iPhone 后按 ⌘R。
 
 ```sh
 open apple-work/game/iphoneos/StuntRally3.xcodeproj
