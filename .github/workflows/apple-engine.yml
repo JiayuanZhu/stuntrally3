@@ -1,0 +1,31 @@
+name: Apple Metal engine
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  engine:
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [macosx, iphoneos]
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: tools/apple
+      - name: Set up build tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install cmake==3.31.6 ninja==1.11.1.4
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Build Ogre with Metal and game components
+        run: tools/apple/build-ogre.sh "${{ matrix.sdk }}" "$RUNNER_TEMP/sr-engine"
+      - name: Package headers and libraries
+        run: tar -C "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" -czf "$RUNNER_TEMP/ogre-${{ matrix.sdk }}.tar.gz" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ogre-${{ matrix.sdk }}-arm64
+          path: ${{ runner.temp }}/ogre-${{ matrix.sdk }}.tar.gz
+          retention-days: 7
