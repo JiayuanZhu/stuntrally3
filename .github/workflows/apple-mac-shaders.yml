@@ -19,6 +19,7 @@ jobs:
           sparse-checkout: |
             tools/apple
             data/Hlms
+            data/materials/Common/Metal
             data/materials/Terrain
       - uses: actions/download-artifact@v4
         with:
@@ -32,6 +33,7 @@ jobs:
           app="$RUNNER_TEMP/test-game/StuntRally3.app"
           rsync -a --delete data/Hlms/ "$app/Contents/Resources/data/Hlms/"
           rsync -a --delete data/materials/Terrain/ "$app/Contents/Resources/data/materials/Terrain/"
+          rsync -a --delete data/materials/Common/Metal/ "$app/Contents/Resources/data/materials/Common/Metal/"
           codesign --force --sign - "$app"
       - name: Open menu and load the HI Circle race
         run: python3 tools/apple/check-mac-race.py "$RUNNER_TEMP/test-game/StuntRally3.app" "$RUNNER_TEMP/runtime"

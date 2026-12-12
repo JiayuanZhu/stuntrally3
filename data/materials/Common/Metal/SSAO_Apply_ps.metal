@@ -12,6 +12,7 @@ fragment float4 main_metal
 
 	texture2d<float>	ssaoTexture		[[texture(0)]],
 	texture2d<float>	sceneTexture	[[texture(1)]],
+	texture2d<float> fogTexture [[texture(2)]],
 
 	sampler				samplerState	[[sampler(0)]],
 
@@ -23,5 +24,6 @@ fragment float4 main_metal
 	ssao = saturate( pow(ssao, powerScale) );
 
 	float4 col = sceneTexture.sample( samplerState, inPs.uv0 ).xyzw;
-	return float4( col.xyz * ssao, col.w );
+	float fog = fogTexture.sample( samplerState, inPs.uv0 ).x;
+	return float4( mix(col.rgb, col.rgb * ssao, fog * fog), col.a );
 }
