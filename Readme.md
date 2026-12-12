@@ -7,6 +7,8 @@
 ![License](https://flat.badgen.net/github/license/stuntrally/stuntrally3)  
 ![](https://img.shields.io/github/downloads/stuntrally/stuntrally3/total.svg)
 
+**Apple 原生移植** · [MacBook / iPhone 构建与验收清单](docs/ApplePort.zh-CN.md) · [源码和依赖审计](docs/ApplePortAudit.zh-CN.md)
+
 ## Links
 
 ### Main
