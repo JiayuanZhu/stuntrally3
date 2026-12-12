@@ -80,7 +80,11 @@ endif ()
 #  deps  ----
 
 #  Check for dependencies
-include(DependenciesConfig)
+if(APPLE AND SR_APPLE_ENGINE_PREFIX)
+    include(AppleGameDependencies)
+else()
+    include(DependenciesConfig)
+endif()
 
 macro(add_recursive dir retVal)
     file(GLOB GLOB_RESULT ${dir}/*.h ${dir}/*.cpp ${dir}/*.c)

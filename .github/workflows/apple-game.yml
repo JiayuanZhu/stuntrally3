@@ -1,0 +1,104 @@
+name: Apple game build
+on:
+  workflow_dispatch:
+    inputs:
+      engine_run:
+        description: Apple Metal engine workflow run with matching native SDK artifacts
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  game:
+    runs-on: macos-15
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [macosx, iphoneos]
+    env:
+      SDK: ${{ matrix.sdk }}
+      ENGINE_RUN: ${{ inputs.engine_run }}
+      VCPKG_DISABLE_METRICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: b2cb0da531c2f1f740045bfe7c4dac59f0b2b69c
+          path: .apple-tools/vcpkg
+      - name: Build tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tools"
+          "$RUNNER_TEMP/tools/bin/pip" install cmake==3.31.6 ninja==1.11.1.4
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+          echo "VCPKG_ROOT=$GITHUB_WORKSPACE/.apple-tools/vcpkg" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/packages-cache"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/packages-cache" >> "$GITHUB_ENV"
+          .apple-tools/vcpkg/bootstrap-vcpkg.sh -disableMetrics
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/packages-cache
+          key: sr-vcpkg-v1-${{ matrix.sdk }}-${{ hashFiles('tools/apple/vcpkg/**') }}-${{ github.run_id }}
+          restore-keys: sr-vcpkg-v1-${{ matrix.sdk }}-${{ hashFiles('tools/apple/vcpkg/**') }}-
+      - name: Compile physics, audio, input and networking dependencies
+        run: |
+          "$VCPKG_ROOT/vcpkg" install --triplet "arm64-sr-$SDK" \
+            --overlay-triplets="$PWD/tools/apple/vcpkg/triplets" \
+            --x-manifest-root="$PWD/tools/apple/vcpkg" --x-install-root="$RUNNER_TEMP/game/packages"
+      - uses: actions/cache/save@v4
+        if: success() || failure()
+        with:
+          path: ${{ runner.temp }}/packages-cache
+          key: sr-vcpkg-v1-${{ matrix.sdk }}-${{ hashFiles('tools/apple/vcpkg/**') }}-${{ github.run_id }}
+      - uses: actions/checkout@v4
+        with:
+          repository: stuntrally/tracks3
+          ref: 6c33f891e7749602d8039f42b5f0a3254f72f81b
+          path: .apple-tools/tracks
+          sparse-checkout: |
+            Test1-Flat
+            TestC1-Circle
+            For1-Slippery
+      - run: python3 tools/apple/stage-content.py .apple-tools/tracks "$RUNNER_TEMP/content"
+      - name: Wait for the specified engine build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$ENGINE_RUN" =~ ^[0-9]+$ ]]
+          gh run watch "$ENGINE_RUN" --interval 30
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.engine_run }}
+          github-token: ${{ github.token }}
+          name: ogre-${{ matrix.sdk }}-arm64
+          path: ${{ runner.temp }}/engine-archive
+      - name: Build game bundle
+        run: |
+          mkdir -p "$RUNNER_TEMP/engine"
+          tar -xf "$RUNNER_TEMP/engine-archive/ogre-$SDK.tar.gz" -C "$RUNNER_TEMP/engine"
+          tools/apple/build-game.sh "$SDK" "$RUNNER_TEMP/engine" "$RUNNER_TEMP/content" "$RUNNER_TEMP/game"
+      - name: Verify binaries and bundled content
+        run: |
+          game=$(find "$RUNNER_TEMP/game/$SDK/bin" -name StuntRally3.app -type d)
+          test -d "$game"
+          if [[ "$SDK" == macosx ]]; then
+            binary="$game/Contents/MacOS/StuntRally3"; resources="$game/Contents/Resources"; platform=MACOS
+            test -x "$(dirname "$game")/SR-Editor3.app/Contents/MacOS/SR-Editor3"
+          else
+            binary="$game/StuntRally3"; resources="$game"; platform=IOS
+            test -d "$game/Main.storyboardc"
+          fi
+          xcrun lipo -verify_arch arm64 "$binary"
+          xcrun vtool -show-build "$binary" | grep -E "platform $platform$"
+          test -f "$resources/data/tracks/TestC1-Circle/scene.xml"
+          test -f "$resources/data/carsim/normal/cars/HI.car"
+          test -f "$resources/config/resources3.cfg"
+          ditto -c -k --keepParent "$game" "$RUNNER_TEMP/StuntRally3-$SDK.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StuntRally3-${{ matrix.sdk }}-arm64
+          path: ${{ runner.temp }}/StuntRally3-${{ matrix.sdk }}.zip
+          retention-days: 7

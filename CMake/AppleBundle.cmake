@@ -3,6 +3,7 @@ include_guard(GLOBAL)
 function(sr_configure_apple_bundle target)
     set(identifier "${SR_APPLE_BUNDLE_PREFIX}.${target}")
     set_target_properties(${target} PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
         MACOSX_BUNDLE TRUE
         MACOSX_BUNDLE_GUI_IDENTIFIER "${identifier}"
         XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "${identifier}")
