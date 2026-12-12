@@ -14,6 +14,8 @@
 
 整游戏已修复系统头文件的作用域、HUD 比较器、平面反射的重复链接，以及 UIKit 的 Objective-C 自动引用计数配置。Mac 的游戏和赛道编辑器分别构建和打包。[含 Mac 比赛验证和编辑器的完整构建](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48958221594)
 
+对地形阴影初始化另做了独立的 AddressSanitizer 检查。使用同一版 Ogre 的像素转换代码和 128 × 128 贴图，旧代码在模拟器选用的 8 字节 RGBA16_UNORM 格式上会越界读取。修复后对 RGBA16_UNORM、RGBA16_FLOAT、RGB10A2_UNORM 和 RGBA8_UNORM 四种格式逐像素核对颜色，行尾填充也保持完整。此检查覆盖像素转换；比赛启动以设备运行日志为准。
+
 ## 1. 在 MacBook 上准备源码和内容
 
 安装含 macOS、iOS SDK 的完整 Xcode，打开一次并完成组件安装。另需 Git、Python 3、CMake（Xcode generator）。可下载的 Mac 游戏最低运行系统是 macOS 13。要复现本项目使用的 Xcode 16.4，Apple 列出的宿主系统范围是 macOS 15.3 至 26.1.x。以下命令可确认本机实际选用的 Xcode 与 SDK。[Apple 的 Xcode 系统要求](https://developer.apple.com/xcode/system-requirements)
