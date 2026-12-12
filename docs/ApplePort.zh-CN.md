@@ -2,7 +2,11 @@
 
 目标是把原版 C++ 游戏编译为原生 macOS 和 iOS 应用，保留车辆物理、画面、车模及赛道格式。首选验证环境是 Apple Silicon MacBook 和一台支持 Metal 的真实 iPhone。Intel Mac 需要另行验证。
 
-**当前进度。** Mac 版已在 Apple Silicon 的虚拟 Metal 设备上完成两次启动。第一次从默认设置进入主菜单；第二次用 HI 载入 TestC1-Circle，日志出现 `Track ready: TestC1-Circle / HI`，随后继续编译绘制所需的着色器并渲染。实体 MacBook 上的按键驾驶、完整一圈和持续帧率待测。iPhoneOS 版已生成 arm64 应用包。在 iPhone 17 Pro 模拟器（iOS 26.2）上，UIKit 入口修复后已进入横屏主菜单并保存截图。圆环载入进入地形阴影贴图阶段后退出；`e61f8b7` 修正了该处的像素格式转换，正在复测。真机签名安装和触控驾驶待测。[模拟器菜单截图和运行日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48959099795/artifacts/16610885838)[Mac 比赛验证](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257) · [原始游戏日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610136810) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
+**当前进度。** Apple Silicon 的虚拟 Mac 和 iPhone 17 Pro 模拟器（iOS 26.2）均已从主菜单启动，并用 HI 载入 TestC1-Circle。两端比赛日志都出现了 `Track ready: TestC1-Circle / HI`。iPhone 模拟器的比赛截图可见车身、弯道、仪表和驾驶触控按钮。本次真机 arm64 包已通过构建检查，安装到自己的 iPhone 需在 Xcode 签名。实体 MacBook 和 iPhone 的驾驶手感、完整一圈及持续帧率待测。
+
+![iPhone 模拟器中，蓝色 HI 位于圆环赛道上，画面显示油门、刹车和手刹按钮](images/apple-iphone-circle.jpg)
+
+[iPhone 模拟器原始截图和比赛日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48960261363/artifacts/16611039297) · [iPhone 真机无签名包](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48960805979/artifacts/16610804834) · [Mac 比赛日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610136810) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
 
 | 已验证的开发步骤 | Mac arm64 | iPhoneOS arm64 |
 |---|---|---|
@@ -121,9 +125,9 @@ cp "$track_source/preview/view.jpg" apple-content-custom/data/tracks/_previews/M
 
 | 验收项 | MacBook（型号 / macOS / commit） | iPhone（型号 / iOS / commit） |
 |---|---|---|
-| 冷启动至主菜单，无缺失插件、资源或材质错误 | 虚拟 Mac 完成菜单初始化；精简版有未随包赛事内容的提示，实体 MacBook 待测 | 待测 |
+| 冷启动至主菜单，无缺失插件、资源或材质错误 | 虚拟 Mac 完成菜单初始化；精简版有未随包赛事内容的提示，实体 MacBook 待测 | iPhone 17 Pro 模拟器进入横屏菜单；真机待测 |
 | HI 在 Test1-Flat 上起步、刹停、复位，音频正确 | 待测 | 待测 |
-| TestC1-Circle 完成一圈；相同弯可控起漂、回正 | 虚拟 Mac 已载入圆环；键盘或手柄驾驶一圈待测 | 待测，多指触控 |
+| TestC1-Circle 完成一圈；相同弯可控起漂、回正 | 虚拟 Mac 已载入圆环；键盘或手柄驾驶一圈待测 | 模拟器已显示 HI 和圆环赛道；真机多指触控和驾驶一圈待测 |
 | 暂停、恢复、退出、再次载入；设置和记录持久化 | 待测 | 待测，含锁屏与解锁 |
 | For1-Slippery 连续 10 分钟，记画质、分辨率、帧时间中位数/P95、内存及热状态 | 待测 | 待测 |
 | Mac 编辑的新弯和自定义车漆在两端显示正确，碰撞与道路一致 | 待测 | 待测 |
