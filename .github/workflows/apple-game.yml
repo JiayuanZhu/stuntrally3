@@ -2,6 +2,11 @@ name: Apple game build
 on:
   workflow_dispatch:
     inputs:
+      sdk:
+        description: Target SDKs to build
+        type: choice
+        options: [both, macosx, iphoneos, iphonesimulator]
+        default: both
       engine_run:
         description: Apple Metal engine workflow run with matching native SDK artifacts
         required: true
@@ -18,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [macosx, iphoneos]
+        sdk: ${{ fromJSON(inputs.sdk == 'both' && '["macosx","iphoneos"]' || format('["{0}"]', inputs.sdk)) }}
     env:
       SDK: ${{ matrix.sdk }}
       ENGINE_RUN: ${{ matrix.sdk == 'iphoneos' && inputs.iphone_engine_run || inputs.engine_run }}
@@ -94,6 +99,7 @@ jobs:
             binary="$game/Contents/MacOS/StuntRally3"; resources="$game/Contents/Resources"; platform=MACOS
           else
             binary="$game/StuntRally3"; resources="$game"; platform=IOS
+            if [[ "$SDK" == iphonesimulator ]]; then platform=IOSSIMULATOR; fi
             test -d "$game/Main.storyboardc"
           fi
           xcrun lipo "$binary" -verify_arch arm64
@@ -111,6 +117,18 @@ jobs:
         with:
           name: macos-runtime-logs
           path: ${{ runner.temp }}/runtime
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Launch the UIKit game on an iPhone simulator
+        if: matrix.sdk == 'iphonesimulator'
+        run: |
+          game=$(find "$RUNNER_TEMP/game/$SDK/bin" -name StuntRally3.app -type d)
+          python3 tools/apple/check-iphone-sim.py "$game" "$RUNNER_TEMP/ios-runtime"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.sdk == 'iphonesimulator'
+        with:
+          name: iphone-simulator-runtime
+          path: ${{ runner.temp }}/ios-runtime
           if-no-files-found: ignore
           retention-days: 7
       - name: Package the verified game
