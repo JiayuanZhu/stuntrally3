@@ -17,7 +17,7 @@ function(sr_configure_apple_bundle target)
             ${ios}/iOSUtils.mm ${ios}/DrivingControls.mm ${storyboard})
         target_compile_definitions(${target} PRIVATE SDL_MAIN_HANDLED SR_IOS)
         target_compile_options(${target} PRIVATE "$<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>")
-        target_link_libraries(${target} PRIVATE "-framework UIKit" "-framework QuartzCore")
+        target_link_libraries(${target} PRIVATE "-framework UIKit" "-framework QuartzCore" "-framework CoreGraphics")
         set_target_properties(${target} PROPERTIES
             MACOSX_BUNDLE_INFO_PLIST "${CMAKE_SOURCE_DIR}/${ios}/Resources/Info.plist"
             XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2")

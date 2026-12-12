@@ -7,8 +7,8 @@ prefix=$(cd "${2:?missing engine prefix}" && pwd)
 mkdir -p "${3:?missing work directory}"
 work=$(cd "$3" && pwd)
 case "$sdk" in
-    macosx) system=Darwin; deployment=13.0; platform=MACOS ;;
-    iphoneos) system=iOS; deployment=15.0; platform=IOS ;;
+    macosx) system=Darwin; deployment=13.0 ;;
+    iphoneos) system=iOS; deployment=15.0 ;;
     *) echo "Unknown SDK: $sdk" >&2; exit 2 ;;
 esac
 revision=a1490ffe01d503c31a00d8277007ffcb27a4258e
@@ -24,10 +24,6 @@ flags=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME="$system"
 cmake -S "$script_dir/mygui" -B "$work/$sdk/mygui" "${flags[@]}" \
     -DMYGUI_SOURCE="$source_dir" -DOGRE_PREFIX="$prefix" -DCMAKE_INSTALL_PREFIX="$prefix"
 cmake --build "$work/$sdk/mygui" --target install
-cmake -S "$script_dir/engine-check" -B "$work/$sdk/check" "${flags[@]}" -DSR_APPLE_ENGINE_PREFIX="$prefix"
-cmake --build "$work/$sdk/check"
-exe="$work/$sdk/check/check-engine"
-xcrun lipo -verify_arch arm64 "$exe"
-xcrun vtool -show-build "$exe" | tee "$work/$sdk/check/platform.txt"
-grep -Eq "platform $platform$" "$work/$sdk/check/platform.txt"
-if [[ "$sdk" == macosx ]]; then (cd "$work/$sdk/check" && ./check-engine); fi
+if [[ "${4:-}" != "--install-only" ]]; then
+    "$script_dir/check-engine.sh" "$sdk" "$prefix" "$work"
+fi

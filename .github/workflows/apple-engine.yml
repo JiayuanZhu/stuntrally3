@@ -40,8 +40,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/ogre-ccache
           key: ogre-v1-${{ matrix.sdk }}-${{ github.run_id }}
-      - name: Build MyGUI and verify static plugin registration
-        run: tools/apple/build-mygui.sh "${{ matrix.sdk }}" "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" "$RUNNER_TEMP/sr-engine"
+      - name: Build MyGUI and its Ogre backend
+        run: tools/apple/build-mygui.sh "${{ matrix.sdk }}" "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" "$RUNNER_TEMP/sr-engine" --install-only
       - name: Package headers and libraries
         run: tar -C "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" -czf "$RUNNER_TEMP/ogre-${{ matrix.sdk }}.tar.gz" .
       - uses: actions/upload-artifact@v4
@@ -49,3 +49,5 @@ jobs:
           name: ogre-${{ matrix.sdk }}-arm64
           path: ${{ runner.temp }}/ogre-${{ matrix.sdk }}.tar.gz
           retention-days: 7
+      - name: Link the game plugin loader and check the renderer
+        run: tools/apple/check-engine.sh "${{ matrix.sdk }}" "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" "$RUNNER_TEMP/sr-engine"
