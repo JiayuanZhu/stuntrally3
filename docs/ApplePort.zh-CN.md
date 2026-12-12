@@ -2,7 +2,7 @@
 
 目标是把原版 C++ 游戏编译为原生 macOS 和 iOS 应用，保留车辆物理、画面、车模及赛道格式。首选验证环境是 Apple Silicon MacBook 和一台支持 Metal 的真实 iPhone。Intel Mac 需要另行验证。
 
-**当前进度。** 已接入 Apple bundle 的 CMake 配置、UIKit 游戏入口和 Metal 选择。Xcode 16.4 的 macOS runner 已运行游戏的 `PATHS` 模块，在模拟的应用包内读取默认配置和 HI 的物理参数，并成功写入用户记录。相同模块用 iPhoneOS 18.5 SDK 链接为 arm64 iOS 可执行文件，最低系统版本 15.0，游戏的 Main.storyboard 编译通过。完整游戏、编辑器、Metal 首帧与真机操控见下表与设备验收记录。[Apple SDK 测试日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48952556208) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
+**当前进度。** 已生成 macOS 和 iPhoneOS 的原生 arm64 游戏包。Mac 包在 Apple 的虚拟 Metal 设备上冷启动，并完成主菜单初始化。启动 HI 圆环比赛时，Metal 编译器发现大气着色器的类型名与定义不一致；已修复并提交复测。iPhone 包已用 Xcode 构建并单独解包核验，真实 iPhone 上的画面、触控及帧率待测。[Mac 运行日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608/artifacts/16609350390) · [着色器修复及复测](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48956556859) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
 
 | 已验证的开发步骤 | Mac arm64 | iPhoneOS arm64 |
 |---|---|---|
@@ -12,7 +12,7 @@
 | 游戏插件加载器与 Metal | 已运行原生测试程序，Ogre 成功注册 Metal Rendering Subsystem | 相同测试程序已链接；Mach-O 平台标识为 IOS。[插件测试日志，见两个任务最后一步](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954470225) |
 | 游戏内容包 | 三条赛道有原版预览图；实际检查配置列出的 56 个资源目录，以及程序脚本引用的 38 个不同的 Metal 源文件 | 使用同一套资源；还需在手机上实际编译着色器、绘制画面。 |
 
-Xcode 已能生成项目。编译整游戏时发现并修复了物理模块中系统头文件的作用域问题，以及 HUD 排序比较器不接受 const 对象的问题。游戏菜单、赛道载入及真机操控分别验收。[整游戏复测记录](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954904119)
+整游戏已修复系统头文件的作用域、HUD 比较器、平面反射的重复链接，以及 UIKit 的 Objective-C 自动引用计数配置。Mac 的游戏和赛道编辑器分别构建和打包。[最近的完整构建](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608)
 
 ## 1. 在 MacBook 上准备源码和内容
 
@@ -46,7 +46,7 @@ python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content
 |---|---|---|
 | 1 ☑ | 使用固定的依赖版本清单；为 macosx/arm64 和 iphoneos/arm64 分配各自的构建目录和安装前缀。模拟器需要第三套库。逐一构建 Ogre-Next 3、MyGUI-next、Bullet＋Importer、SDL2、OpenAL Soft、Ogg/Vorbis、Boost、ENet、TinyXML2、RapidJSON；核对 Threads 和图片/字体依赖。 | 记录 Xcode、SDK、各依赖提交与补丁。用独立目标分别链接两套产物，用 `xcrun vtool -show-build` 检查最终 Mach-O 的平台。两个目标虽然都是 arm64，macOS 库仍然不能链接进 iPhone App。 |
 | 2 ☐ | 先用对应 Ogre 版本的 Metal 示例验证两套依赖；保留项目实际需要的 PBS、Unlit、Overlay、ParticleFX 与地形相关组件。 | Mac 窗口和 iPhone 真机都出现第一帧，日志记录 Metal renderer 和设备名。这一步的截图只作为引擎验证。[Ogre iOS 构建](https://ogrecave.github.io/ogre-next/api/3.0/_setting_up_ogre_i_o_s.html) |
-| 3 ☐ | 增加面向 Apple 的 CMake 游戏 bundle；启用 C++17 和 Objective-C++。Mac 纳入 Cocoa 窗口 helper 并核对其命名空间；iOS 单独纳入 UIKit 入口、视图控制器、plist、启动资源和所需系统 frameworks，排除冲突入口。更新老工具链中的 armv7/i386 设定。 | Xcode 能分别列出游戏 scheme 并产出 macOS .app 和 iphoneos .app。关闭独立服务器/编辑器时，游戏本身的 ENet 和 GUI 仍正确链接。[CMake Apple 工具链文档](https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html#cross-compiling-for-ios-tvos-visionos-or-watchos) |
+| 3 ☑ | 增加面向 Apple 的 CMake 游戏 bundle；启用 C++17 和 Objective-C++。Mac 纳入 Cocoa 窗口 helper 并核对其命名空间；iOS 单独纳入 UIKit 入口、视图控制器、plist、启动资源和所需系统 frameworks，排除冲突入口。更新老工具链中的 armv7/i386 设定。 | Xcode 能分别列出游戏 scheme 并产出 macOS .app 和 iphoneos .app。关闭独立服务器/编辑器时，游戏本身的 ENet 和 GUI 仍正确链接。[CMake Apple 工具链文档](https://cmake.org/cmake/help/latest/manual/cmake-toolchains.7.html#cross-compiling-for-ios-tvos-visionos-or-watchos) |
 | 4 ☐ | 对齐 `App → LoadSettings → createSystems → initialize → createScene` 的生命周期。桌面和 UIKit 都向游戏提供现行 App 指针。iOS 使用显示定时器推进帧；在桌面配置对话框出现之前选好 Metal。 | 全新安装、无用户配置时能进入游戏，退出赛道并重新进入不崩溃；后台恢复不重复建引擎。 |
 | 5 ☐ | 把步骤 1 的 config 和 data 一起作为只读 bundle 资源。集中处理 PATHS 和 Ogre 的资源根；用户设置、赛道和回放写持久目录，着色器缓存写可重建目录。排查插件和材质检索。 | 将 .app 移出源码目录再启动，日志能找到 resources3.cfg、车、天空、道路、声音和界面；保存和重启后，用户设置仍在。 |
 | 6 ☐ | Mac 先出游戏和桌面输入；iPhone 已接入 UIKit 菜单触摸、横屏安全区、方向滑杆、油门、刹车、手刹和复位，仍需完整游戏和设备实测。 | 在两端用同一辆 HI 起步、刹停、复位、通过检查点；手机能同时给油、转向、拉/放手刹，来电与切后台后不残留输入。 |
@@ -54,6 +54,14 @@ python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content
 | 8 ☐ | 在 Mac 单独构建 SR-Editor3，检查编辑器共享的渲染、GUI 和资源路径。修改一个赛道弯、保存为用户赛道；更换一辆车的贴图，带到 iPhone。 | 两端能加载同一份改动；新弯的位置、碰撞边界和车辆外观一致。保留原赛道副本。初版可重新打包，后续可加文件导入。 |
 
 ## 3. 两端的构建、启动与交付
+
+GitHub Actions 会把可下载的应用保留 7 天。登录 GitHub，打开对应构建页的 Artifacts。先解压 GitHub 的压缩包，再解压里面的 `.zip`，即可得到 `.app`。本轮链接记录了着色器修复前的版本，之后的构建使用同一产物名称。
+
+| 构建产物 | 平台与运行方式 |
+|---|---|
+| [StuntRally3 macOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608/artifacts/16608354426) | Apple Silicon，macOS 13.0 起，原生 arm64。解压后可用 Finder 打开。若要在自己的开发环境重建，参见下方步骤。 |
+| [StuntRally3 iPhoneOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955421080/artifacts/16608839066) | 原生 iPhoneOS arm64，最低 iOS 15.0，SDK 18.5。无签名；个人设备使用下方 Xcode 签名流程。 |
+| [SR-Editor3](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608/artifacts/16609560437) | Mac 赛道编辑器单独打包；与游戏放在同一个目录可供游戏启动。 |
 
 从克隆目录运行 `tools/apple/check-sdk.sh` 可以重做资源路径和 iPhone SDK 测试。完整移植采用上游手工构建使用的 Ogre v3-0、MyGUI ogre3 两个分支的固定提交。构建脚本分别生成静态库，游戏直接使用同一套头文件和库。资源读写使用 Ogre 配套的 FreeImage。其余依赖由独立的 Apple vcpkg manifest 管理，目标包含 Bullet 文件导入、SDL2、OpenAL Soft 和 Boost.Thread。上文第 2 节的空框由完整目标和真机测试决定。
 
