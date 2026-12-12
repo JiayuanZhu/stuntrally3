@@ -20,6 +20,8 @@ def main():
     if output.exists() or any(root in (output, *output.parents) for root in (PROJECT, tracks)):
         parser.error("choose a new output directory outside the game and track checkouts")
     for name in TRACKS:
+        if not (tracks / "_previews" / f"{name}.jpg").is_file():
+            parser.error(f"missing _previews/{name}.jpg in {tracks}")
         for item in ("road.xml", "scene.xml", "heightmap.f32"):
             if not (tracks / name / item).is_file():
                 parser.error(f"missing {name}/{item} in {tracks}")
@@ -29,7 +31,10 @@ def main():
         # Skip an optional nested tracks checkout, including its git metadata.
         shutil.copytree(PROJECT / "data", stage / "data", ignore=shutil.ignore_patterns(".git", "tracks"))
         shutil.copytree(PROJECT / "config", stage / "config")
+        previews = stage / "data/tracks/_previews"
+        previews.mkdir(parents=True)
         for name in TRACKS:
+            shutil.copyfile(tracks / "_previews" / f"{name}.jpg", previews / f"{name}.jpg")
             shutil.copytree(tracks / name, stage / "data/tracks" / name)
         cfg = stage / "config/game-default.cfg"
         settings = cfg.read_text(encoding="utf-8")

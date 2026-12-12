@@ -65,6 +65,7 @@ jobs:
             Test1-Flat
             TestC1-Circle
             For1-Slippery
+            _previews
       - run: python3 tools/apple/stage-content.py .apple-tools/tracks "$RUNNER_TEMP/content"
       - name: Wait for the specified engine build
         env:

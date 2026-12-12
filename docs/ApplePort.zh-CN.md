@@ -31,7 +31,7 @@ git clone https://github.com/JiayuanZhu/stuntrally3.git
 git init tracks3
 git -C tracks3 remote add origin https://github.com/stuntrally/tracks3.git
 git -C tracks3 sparse-checkout init --cone
-git -C tracks3 sparse-checkout set Test1-Flat TestC1-Circle For1-Slippery
+git -C tracks3 sparse-checkout set Test1-Flat TestC1-Circle For1-Slippery _previews
 git -C tracks3 fetch --depth=1 --filter=blob:none origin 6c33f891e7749602d8039f42b5f0a3254f72f81b
 git -C tracks3 checkout --detach FETCH_HEAD
 python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content
