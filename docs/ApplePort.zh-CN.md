@@ -65,7 +65,7 @@ GitHub Actions 会把可下载的应用保留 7 天。登录 GitHub，打开对�
 
 从克隆目录运行 `tools/apple/check-sdk.sh` 可以重做资源路径和 iPhone SDK 测试。完整移植采用上游手工构建使用的 Ogre v3-0、MyGUI ogre3 两个分支的固定提交。构建脚本分别生成静态库，游戏直接使用同一套头文件和库。资源读写使用 Ogre 配套的 FreeImage。其余依赖由独立的 Apple vcpkg manifest 管理，目标包含 Bullet 文件导入、SDL2、OpenAL Soft 和 Boost.Thread。上文第 2 节的空框由完整目标和真机测试决定。
 
-以下命令从第 1 节克隆目录的父目录执行。需要 Apple Silicon Mac、完整 Xcode、Python 3、CMake 3.31 及 Ninja。CI 固定 CMake 3.31.6；可在单独的 Python 虚拟环境安装 `cmake==3.31.6 ninja==1.11.1.4`。首次构建要从源码编译引擎和依赖，完成后可增量构建。
+以下命令从第 1 节克隆目录的父目录执行。需要 Apple Silicon Mac、完整 Xcode、Python 3、CMake 3.31 及 Ninja。CI 固定 CMake 3.31.6；可在单独的 Python 虚拟环境安装 `cmake==3.31.6 ninja==1.11.1.4`。首次构建要从源码编译引擎和依赖，完成后可增量构建。如先体验 Mac 版，下面的循环只填 `for sdk in macosx; do`；稍后单独执行 `iphoneos` 即可生成手机工程。
 
 ```sh
 git clone --depth 1 --branch 2024.11.16 https://github.com/microsoft/vcpkg.git apple-vcpkg
@@ -79,6 +79,18 @@ for sdk in macosx iphoneos; do
     stuntrally3/tools/apple/build-mygui.sh "$sdk" "$prefix" "$PWD/apple-work/gui"
     stuntrally3/tools/apple/build-game.sh "$sdk" "$prefix" "$PWD/apple-content" "$PWD/apple-work/game"
 done
+```
+
+**在本机启动。** 完成 macosx 构建后，从同一目录执行以下任一命令。游戏和赛道编辑器是各自独立的应用。
+
+```sh
+open apple-work/game/macosx/bin/Release/StuntRally3.app
+open apple-work/game/macosx/bin/Release/SR-Editor3.app
+```
+
+**部署到自己的 iPhone。** 完成 iphoneos 构建后，打开生成的工程，选择 StuntRally3 游戏 scheme、签名 Team 和连接的 iPhone，按 ⌘R。Xcode 会构建、安装并启动游戏。
+
+```sh
 open apple-work/game/iphoneos/StuntRally3.xcodeproj
 ```
 
