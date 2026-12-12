@@ -7,6 +7,7 @@ include("${repo}/CMake/AppleEngine.cmake")
 sr_import_engine_archive(MyGUIEngine)
 sr_import_engine_archive(MyGUI.Ogre2Platform)
 add_executable(check-engine check-engine.cpp "${repo}/src/OgreCommon/System/StaticPluginLoader.cpp")
+set_target_properties(check-engine PROPERTIES MACOSX_BUNDLE FALSE)
 target_include_directories(check-engine PRIVATE "${repo}/src/OgreCommon"
     "${SR_APPLE_ENGINE_PREFIX}/include/MYGUI" "${SR_APPLE_ENGINE_PREFIX}/include/freetype2")
 target_compile_definitions(check-engine PRIVATE MYGUI_STATIC MYGUI_USE_FREETYPE)

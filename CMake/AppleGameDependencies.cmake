@@ -14,7 +14,11 @@ target_link_libraries(boost::boost INTERFACE Boost::thread)
 find_package(Bullet CONFIG REQUIRED)
 add_library(Bullet::Bullet INTERFACE IMPORTED)
 target_include_directories(Bullet::Bullet INTERFACE ${BULLET_INCLUDE_DIRS})
-target_link_libraries(Bullet::Bullet INTERFACE BulletWorldImporter BulletFileLoader BulletDynamics BulletCollision LinearMath)
+# Bullet's extras install archives but omit CMake export targets in 3.25.
+find_library(sr_bullet_importer BulletWorldImporter PATHS "${BULLET_LIBRARY_DIRS}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+find_library(sr_bullet_loader BulletFileLoader PATHS "${BULLET_LIBRARY_DIRS}" NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+target_link_libraries(Bullet::Bullet INTERFACE "${sr_bullet_importer}" "${sr_bullet_loader}"
+    BulletDynamics BulletCollision LinearMath)
 find_package(unofficial-enet CONFIG REQUIRED)
 add_library(enet::enet ALIAS unofficial::enet::enet)
 find_package(OpenAL CONFIG REQUIRED)
