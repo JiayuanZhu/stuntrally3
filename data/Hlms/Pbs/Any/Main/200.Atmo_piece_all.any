@@ -1,7 +1,5 @@
 //**  params for ALL shaders, fog etc
 
-// property( atmosky_npr )  //** todo?
-
 @piece( SR3_AtmoStructDecl )
 
 	struct SR3_AtmoSettings  // same as AtmoSettingsGpu info in Atmosphere.h
@@ -27,7 +25,7 @@
 	@end
 @end
 
-@property( syntax == metal )
+@property( syntax == metal && atmosky_npr )
 	@piece( SR3_AtmoStructDeclMetal )
 		, constant SR3_AtmoSettings &atmo [[buffer(CONST_SLOT_START+@value(atmosky_npr))]]
 	@end
