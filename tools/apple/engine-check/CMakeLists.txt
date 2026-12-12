@@ -11,4 +11,5 @@ set_target_properties(check-engine PROPERTIES MACOSX_BUNDLE FALSE)
 target_include_directories(check-engine PRIVATE "${repo}/src/OgreCommon"
     "${SR_APPLE_ENGINE_PREFIX}/include/MYGUI" "${SR_APPLE_ENGINE_PREFIX}/include/freetype2")
 target_compile_definitions(check-engine PRIVATE MYGUI_STATIC MYGUI_USE_FREETYPE)
-target_link_libraries(check-engine PRIVATE SR::MyGUI.Ogre2Platform SR::MyGUIEngine OGRE::OGRE)
+target_link_libraries(check-engine PRIVATE SR::MyGUI.Ogre2Platform SR::MyGUIEngine OGRE::OGRE
+    SR::OgrePlanarReflectionsStatic)

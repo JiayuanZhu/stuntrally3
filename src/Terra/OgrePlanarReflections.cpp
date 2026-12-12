@@ -902,6 +902,13 @@ namespace Ogre
 
     //-----------------------------------------------------------------------------------
     //-----------------------------------------------------------------------------------
+    // Ogre-Next 3.0 PBS uses the camera projection before render-target flipping.
+    void PlanarReflections::fillConstBufferData( TextureGpu *renderTarget, const Camera *camera,
+                                                 float *RESTRICT_ALIAS passBufferPtr ) const
+    {
+        fillConstBufferData( renderTarget, camera, camera->getProjectionMatrixWithRSDepth(), passBufferPtr );
+    }
+
     void PlanarReflections::fillConstBufferData( TextureGpu *renderTarget, const Camera *camera,
                                                  const Matrix4 &projectionMatrix,
                                                  float *RESTRICT_ALIAS passBufferPtr ) const

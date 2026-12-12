@@ -266,6 +266,8 @@ namespace Ogre
             Assumes 'passBufferPtr' is aligned to a vec4/float4 boundary.
         */
         void fillConstBufferData( TextureGpu *renderTarget, const Camera *camera,
+                                  float *RESTRICT_ALIAS passBufferPtr ) const;
+        void fillConstBufferData( TextureGpu *renderTarget, const Camera *camera,
                                   const Matrix4        &projectionMatrix,
                                   float *RESTRICT_ALIAS passBufferPtr ) const;
 

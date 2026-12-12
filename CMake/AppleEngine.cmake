@@ -19,7 +19,7 @@ target_include_directories(OGRE::OGRE INTERFACE "${SR_APPLE_ENGINE_PREFIX}/inclu
     "${ogre_headers}/Hlms/Pbs" "${ogre_headers}/Hlms/Unlit" "${ogre_headers}/Overlay"
     "${ogre_headers}/PlanarReflections" "${ogre_headers}/Plugins/ParticleFX" "${ogre_headers}/RenderSystems/Metal")
 target_link_libraries(OGRE::OGRE INTERFACE SR::RenderSystem_MetalStatic SR::Plugin_ParticleFXStatic
-    SR::OgrePlanarReflectionsStatic SR::OgreHlmsPbsStatic SR::OgreHlmsUnlitStatic
+    SR::OgreHlmsPbsStatic SR::OgreHlmsUnlitStatic
     SR::OgreAtmosphereStatic SR::OgreOverlayStatic SR::OgreMainStatic SR::freetype SR::FreeImage z
     "-framework Metal" "-framework QuartzCore" "-framework CoreFoundation" "-framework Foundation"
     "-framework CoreGraphics")
