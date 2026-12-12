@@ -26,10 +26,11 @@ fetch_source ogre OGRECave/ogre-next 4c97d03a2c2b94281013d5ba6124dbd7ec375ebd
 fetch_source ogre-deps OGRECave/ogre-next-deps 20dd36410a81a2b05214cf37f99e58e00810a291
 fetch_source freetype freetype/freetype 42608f77f20749dd6ddc9e0536788eaad70ea4b5
 fetch_source rapidjson Tencent/rapidjson f9d53419e912910fd8fa57d5705fa41425428c35
-patch="$script_dir/patches/ogre-ios-sysroot.patch"
-if ! git -C "$work/src/ogre" apply --reverse --check "$patch" 2>/dev/null; then
-    git -C "$work/src/ogre" apply "$patch"
-fi
+for patch in "$script_dir"/patches/ogre-*.patch; do
+    if ! git -C "$work/src/ogre" apply --reverse --check "$patch" 2>/dev/null; then
+        git -C "$work/src/ogre" apply "$patch"
+    fi
+done
 common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
         -DCMAKE_SYSTEM_NAME="$system" -DCMAKE_OSX_SYSROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
         -DCMAKE_OSX_DEPLOYMENT_TARGET="$deployment" -DCMAKE_INSTALL_PREFIX="$prefix")

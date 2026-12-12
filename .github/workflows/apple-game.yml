@@ -5,6 +5,9 @@ on:
       engine_run:
         description: Apple Metal engine workflow run with matching native SDK artifacts
         required: true
+      iphone_engine_run:
+        description: Separate engine run for iPhone when the two SDKs were built individually
+        required: false
 permissions:
   contents: read
   actions: read
@@ -18,7 +21,7 @@ jobs:
         sdk: [macosx, iphoneos]
     env:
       SDK: ${{ matrix.sdk }}
-      ENGINE_RUN: ${{ inputs.engine_run }}
+      ENGINE_RUN: ${{ matrix.sdk == 'iphoneos' && inputs.iphone_engine_run || inputs.engine_run }}
       VCPKG_DISABLE_METRICS: "1"
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +74,7 @@ jobs:
           gh run watch "$ENGINE_RUN" --interval 30
       - uses: actions/download-artifact@v4
         with:
-          run-id: ${{ inputs.engine_run }}
+          run-id: ${{ env.ENGINE_RUN }}
           github-token: ${{ github.token }}
           name: ogre-${{ matrix.sdk }}-arm64
           path: ${{ runner.temp }}/engine-archive

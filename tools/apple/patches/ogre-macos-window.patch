@@ -1,0 +1,64 @@
+--- a/RenderSystems/Metal/src/OgreMetalWindow.mm
++++ b/RenderSystems/Metal/src/OgreMetalWindow.mm
+@@ -423,33 +423,34 @@
+                 SetupMetalWindowListeners( this, window );
+                 [window orderFront:nil];
+             }
+-            else { mIsExternal = true; }
+-
+-            if( !mMetalView )
+-            {
+-                NSView *externalView;
+-                if( [externalWindowHandle isKindOfClass:[NSWindow class]] )
+-                {
+-                    mWindow = (NSWindow *)externalWindowHandle;
+-                    externalView = mWindow.contentView;
+-                }
+-                else
+-                {
+-                    assert( [externalWindowHandle isKindOfClass:[NSView class]] );
+-                    externalView = (NSView *)externalWindowHandle;
+-                    mWindow = externalView.window;
+-                }
+-
+-                if( [externalView isKindOfClass:[OgreMetalView class]] )
+-                    mMetalView = (OgreMetalView *)externalView;
+-                else
+-                {
+-                    NSRect frame = externalView.bounds;
+-                    mMetalView = [[OgreMetalView alloc] initWithFrame:frame];
+-                    mMetalView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+-                    [externalView addSubview:mMetalView];
+-                }
+-            }
++        }
++        else { mIsExternal = true; }
++
++        if( !mMetalView )
++        {
++            NSView *externalView;
++            if( [externalWindowHandle isKindOfClass:[NSWindow class]] )
++            {
++                mWindow = (NSWindow *)externalWindowHandle;
++                externalView = mWindow.contentView;
++            }
++            else
++            {
++                assert( [externalWindowHandle isKindOfClass:[NSView class]] );
++                externalView = (NSView *)externalWindowHandle;
++                mWindow = externalView.window;
++            }
++
++            if( [externalView isKindOfClass:[OgreMetalView class]] )
++                mMetalView = (OgreMetalView *)externalView;
++            else
++            {
++                NSRect frame = externalView.bounds;
++                mMetalView = [[OgreMetalView alloc] initWithFrame:frame];
++                mMetalView.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
++                [externalView addSubview:mMetalView];
++            }
++        }
+ #endif
+ 
+         mMetalLayer = (CAMetalLayer *)mMetalView.layer;
