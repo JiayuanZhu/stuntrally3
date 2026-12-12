@@ -31,6 +31,7 @@ THE SOFTWARE.
 #include "Terra.h"
 
 #include <OgreTextureGpuManager.h>
+#include <OgrePixelFormatGpuUtils.h>
 
 #include <OgreSceneManager.h>
 #include <Compositor/OgreCompositorManager2.h>
@@ -190,19 +191,20 @@ namespace Ogre
 			tex->startMapRegion();
 			TextureBox texBox = tex->mapRegion( width, height, 1u, 1u, format );
 
-			uint32* data = new uint32[width * height];
-			int a=0;
-			for (int y=0; y < height; ++y)
-			for (int x=0; x < width; ++x)
-				data[a++] = 1500000100;  // any not shadowed
-				//data[a++] = 2000000000 + 2000000000 * sin(x*0.01) * cos(y*0.02);
-			texBox.copyFrom(data, width, height, width * sizeof(uint32) );
+			// The original clear colour is encoded as RGB10A2. The selected UAV
+			// format can use eight bytes per texel, e.g. RGBA16 on iOS.
+			const uint32 clearValue = 1500000100u;
+			std::vector<uint32> clearPixels( size_t(width) * height, clearValue );
+			const uint32 rowBytes = width * sizeof(uint32);
+			TextureBox source( width, height, 1u, 1u, sizeof(uint32), rowBytes,
+							   size_t(rowBytes) * height );
+			source.data = clearPixels.data();
+			PixelFormatGpuUtils::bulkPixelConversion( source, PFG_R10G10B10A2_UNORM, texBox, format );
 
 			tex->stopMapRegion();
 			tex->upload( texBox, m_shadowMapTex, 0, 0, 0 );
 			textureManager->removeStagingTexture( tex );
 			tex = 0;
-			delete[] data;
 		}
 		//----
 
