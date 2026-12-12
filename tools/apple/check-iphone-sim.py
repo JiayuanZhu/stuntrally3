@@ -18,6 +18,7 @@ def simctl(*args):
 def launch(device, bundle_id, config, report, label, marker):
     log = config / "Ogre.log"
     log.unlink(missing_ok=True)
+    started = time.time()
     pid = int(simctl("launch", device, bundle_id).rsplit(":", 1)[1].strip())
     try:
         for _ in range(120):
@@ -29,6 +30,17 @@ def launch(device, bundle_id, config, report, label, marker):
                 return
             time.sleep(1)
         raise RuntimeError(f"Timed out waiting for {marker}")
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        reports = Path.home() / "Library/Logs/DiagnosticReports"
+        for crash in reports.glob("StuntRally3*.ips"):
+            if crash.stat().st_mtime >= started:
+                shutil.copyfile(crash, report / f"{label}-{crash.name}")
+        with (report / f"{label}-system.log").open("w") as out:
+            subprocess.run(["xcrun", "simctl", "spawn", device, "log", "show",
+                            "--style", "compact", "--last", "3m", "--predicate",
+                            'process == "StuntRally3" OR eventMessage CONTAINS[c] "StuntRally3"'],
+                           stdout=out, stderr=out, check=False)
+        raise
     finally:
         if log.exists():
             shutil.copyfile(log, report / f"{label}-Ogre.log")
