@@ -86,6 +86,7 @@ jobs:
           tar -xf "$RUNNER_TEMP/engine-archive/ogre-$SDK.tar.gz" -C "$RUNNER_TEMP/engine"
           tools/apple/build-game.sh "$SDK" "$RUNNER_TEMP/engine" "$RUNNER_TEMP/content" "$RUNNER_TEMP/game" --game-only
       - name: Verify binaries and bundled content
+        id: verify
         run: |
           game=$(find "$RUNNER_TEMP/game/$SDK/bin" -name StuntRally3.app -type d)
           test -d "$game"
@@ -100,12 +101,6 @@ jobs:
           test -f "$resources/data/tracks/TestC1-Circle/scene.xml"
           test -f "$resources/data/carsim/normal/cars/HI.car"
           test -f "$resources/config/resources3.cfg"
-          ditto -c -k --keepParent "$game" "$RUNNER_TEMP/StuntRally3-$SDK.zip"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: StuntRally3-${{ matrix.sdk }}-arm64
-          path: ${{ runner.temp }}/StuntRally3-${{ matrix.sdk }}.zip
-          retention-days: 7
       - name: Launch Mac game and load the Circle race
         if: matrix.sdk == 'macosx'
         run: |
@@ -117,6 +112,19 @@ jobs:
           name: macos-runtime-logs
           path: ${{ runner.temp }}/runtime
           if-no-files-found: ignore
+          retention-days: 7
+      - name: Package the verified game
+        id: package
+        if: "!cancelled() && steps.verify.outcome == 'success'"
+        run: |
+          game=$(find "$RUNNER_TEMP/game/$SDK/bin" -name StuntRally3.app -type d)
+          ditto -c -k --keepParent "$game" "$RUNNER_TEMP/StuntRally3-$SDK.zip"
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.package.outcome == 'success'"
+        with:
+          name: StuntRally3-${{ matrix.sdk }}-arm64
+          compression-level: 0
+          path: ${{ runner.temp }}/StuntRally3-${{ matrix.sdk }}.zip
           retention-days: 7
       - name: Build and package the Mac track editor
         id: editor
@@ -130,6 +138,7 @@ jobs:
         if: always() && steps.editor.outcome == 'success'
         with:
           name: SR-Editor3-macosx-arm64
+          compression-level: 0
           path: ${{ runner.temp }}/SR-Editor3-macosx.zip
           retention-days: 7
       - name: Verify the installed engine with the game plugin loader
