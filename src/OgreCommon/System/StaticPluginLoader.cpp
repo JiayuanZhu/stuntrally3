@@ -29,6 +29,9 @@ THE SOFTWARE.
 #include "System/StaticPluginLoader.h"
 
 #ifdef OGRE_STATIC_LIB
+	#if defined(__APPLE__) && defined(OGRE_BUILD_PLUGIN_PFX)
+		#include <OgreParticleFXPlugin.h>
+	#endif
 	#ifdef OGRE_BUILD_RENDERSYSTEM_GL3PLUS
 		#include <OgreGL3PlusPlugin.h>
 	#endif
@@ -78,6 +81,9 @@ StaticPluginLoader::StaticPluginLoader()
 StaticPluginLoader::~StaticPluginLoader()
 {
 #ifdef OGRE_STATIC_LIB
+#if defined(__APPLE__) && defined(OGRE_BUILD_PLUGIN_PFX)
+	OGRE_DELETE mParticleFXPlugin;
+#endif
 #ifdef OGRE_BUILD_RENDERSYSTEM_GL3PLUS
 	OGRE_DELETE mGL3PlusPlugin;
 	mGL3PlusPlugin = 0;
@@ -105,6 +111,11 @@ StaticPluginLoader::~StaticPluginLoader()
 void StaticPluginLoader::install( Ogre::Root *root )
 {
 #ifdef OGRE_STATIC_LIB
+#if defined(__APPLE__) && defined(OGRE_BUILD_PLUGIN_PFX)
+	if( !mParticleFXPlugin )
+		mParticleFXPlugin = OGRE_NEW Ogre::ParticleFXPlugin();
+	root->installPlugin( mParticleFXPlugin );
+#endif
 #ifdef OGRE_BUILD_RENDERSYSTEM_GL3PLUS
 	if( !mGL3PlusPlugin )
 		mGL3PlusPlugin = OGRE_NEW Ogre::GL3PlusPlugin();

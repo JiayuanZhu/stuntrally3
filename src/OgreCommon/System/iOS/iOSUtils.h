@@ -26,7 +26,7 @@ THE SOFTWARE.
 -----------------------------------------------------------------------------
 */
 
-#import "System/iOS/iOSUtils.h"
+#pragma once
 
 #include <OgreVector2.h>
 

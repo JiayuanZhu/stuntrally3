@@ -43,7 +43,6 @@
 	#include <SDL_syswm.h>
 #endif
 #if OGRE_PLATFORM == OGRE_PLATFORM_APPLE || OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS
-	#include "OSX/macUtils.h"
 	#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS
 		#include "System/iOS/iOSUtils.h"
 	#else
@@ -103,13 +102,7 @@ GraphicsSystem::GraphicsSystem(
 	mBackgroundColour( backgroundColour )
 {
 #if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
-	// Note:  macBundlePath works for iOS too. It's misnamed.
-	mResourcePath = macBundlePath() + "/Contents/Resources/";
-#elif OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS
-	mResourcePath = macBundlePath() + "/";
-#endif
-#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE
-	mPluginsFolder = mResourcePath;
+	mPluginsFolder = PATHS::Data() + "/../";
 #endif
 
 	/*if( isWriteAccessFolder( mPluginsFolder, "Ogre.log" ) )

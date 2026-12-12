@@ -22,14 +22,6 @@
 #include "AndroidSystems.h"
 #include "MainEntryPoints.h"
 
-#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE || OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS
-	#include "OSX/macUtils.h"
-	#if OGRE_PLATFORM == OGRE_PLATFORM_APPLE_IOS
-		#include "System/iOS/iOSUtils.h"
-	#else
-		#include "System/OSX/OSXUtils.h"
-	#endif
-#endif
 using namespace Ogre;
 
 

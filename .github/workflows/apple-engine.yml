@@ -14,7 +14,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           filter: blob:none
-          sparse-checkout: tools/apple
+          sparse-checkout: |
+            tools/apple
+            CMake
+            src/OgreCommon/System
       - name: Set up build tools
         run: |
           python3 -m venv "$RUNNER_TEMP/tools"
@@ -37,6 +40,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/ogre-ccache
           key: ogre-v1-${{ matrix.sdk }}-${{ github.run_id }}
+      - name: Build MyGUI and verify static plugin registration
+        run: tools/apple/build-mygui.sh "${{ matrix.sdk }}" "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" "$RUNNER_TEMP/sr-engine"
       - name: Package headers and libraries
         run: tar -C "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" -czf "$RUNNER_TEMP/ogre-${{ matrix.sdk }}.tar.gz" .
       - uses: actions/upload-artifact@v4

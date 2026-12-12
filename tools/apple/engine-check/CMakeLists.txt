@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.20)
+project(EngineCheck LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+get_filename_component(repo "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
+include("${repo}/CMake/AppleEngine.cmake")
+sr_import_engine_archive(MyGUIEngine)
+sr_import_engine_archive(MyGUI.Ogre2Platform)
+add_executable(check-engine check-engine.cpp "${repo}/src/OgreCommon/System/StaticPluginLoader.cpp")
+target_include_directories(check-engine PRIVATE "${repo}/src/OgreCommon"
+    "${SR_APPLE_ENGINE_PREFIX}/include/MYGUI" "${SR_APPLE_ENGINE_PREFIX}/include/freetype2")
+target_compile_definitions(check-engine PRIVATE MYGUI_STATIC MYGUI_USE_FREETYPE)
+target_link_libraries(check-engine PRIVATE SR::MyGUI.Ogre2Platform SR::MyGUIEngine OGRE::OGRE)

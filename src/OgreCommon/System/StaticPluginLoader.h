@@ -32,6 +32,9 @@ THE SOFTWARE.
 namespace Ogre
 {
 #ifdef OGRE_STATIC_LIB
+	#if defined(__APPLE__) && defined(OGRE_BUILD_PLUGIN_PFX)
+		class ParticleFXPlugin;
+	#endif
 	#ifdef OGRE_BUILD_RENDERSYSTEM_METAL
 		class MetalPlugin;
 	#endif
@@ -56,6 +59,9 @@ class StaticPluginLoader
 {
 #ifdef OGRE_STATIC_LIB
 	unsigned int    mDummy;
+#if defined(__APPLE__) && defined(OGRE_BUILD_PLUGIN_PFX)
+	Ogre::ParticleFXPlugin *mParticleFXPlugin = nullptr;
+#endif
 #ifdef OGRE_BUILD_RENDERSYSTEM_GL3PLUS
 	Ogre::GL3PlusPlugin         *mGL3PlusPlugin;
 #endif

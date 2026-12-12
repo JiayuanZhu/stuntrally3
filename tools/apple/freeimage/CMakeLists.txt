@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.20)
+project(FreeImageApple LANGUAGES C CXX)
+include(CheckCXXSourceCompiles)
+set(OGRE_DEPS_SOURCE "" CACHE PATH "Pinned ogre-next-deps checkout")
+# Reuse Ogre's complete codec build, using the same install layout on both SDKs.
+function(install_dep target include_dir header)
+    install(TARGETS ${target} ARCHIVE DESTINATION lib)
+    install(FILES "${header}" DESTINATION "${include_dir}")
+endfunction()
+add_subdirectory("${OGRE_DEPS_SOURCE}/src/FreeImage" FreeImage)
+install(FILES "${OGRE_DEPS_SOURCE}/src/FreeImage/license-fi.txt" DESTINATION share/licenses/FreeImage)
