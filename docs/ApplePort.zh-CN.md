@@ -2,7 +2,7 @@
 
 目标是把原版 C++ 游戏编译为原生 macOS 和 iOS 应用，保留车辆物理、画面、车模及赛道格式。首选验证环境是 Apple Silicon MacBook 和一台支持 Metal 的真实 iPhone。Intel Mac 需要另行验证。
 
-**当前进度。** Mac 版已在 Apple Silicon 的虚拟 Metal 设备上完成两次启动。第一次从默认设置进入主菜单；第二次用 HI 载入 TestC1-Circle，日志出现 `Track ready: TestC1-Circle / HI`，随后继续编译绘制所需的着色器并渲染。实体 MacBook 上的按键驾驶、完整一圈和持续帧率待测。iPhoneOS 版已生成 arm64 应用包，真机签名安装和触控驾驶待测。[Mac 比赛验证](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257) · [原始游戏日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610136810) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
+**当前进度。** Mac 版已在 Apple Silicon 的虚拟 Metal 设备上完成两次启动。第一次从默认设置进入主菜单；第二次用 HI 载入 TestC1-Circle，日志出现 `Track ready: TestC1-Circle / HI`，随后继续编译绘制所需的着色器并渲染。实体 MacBook 上的按键驾驶、完整一圈和持续帧率待测。iPhoneOS 版已生成 arm64 应用包。iPhone 模拟器首次启动在游戏读取命令行参数时报错，UIKit 入口已在 `5d0fe62` 修复。请使用包含该提交的源码构建；真机签名安装和触控驾驶待测。[Mac 比赛验证](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257) · [原始游戏日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610136810) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
 
 | 已验证的开发步骤 | Mac arm64 | iPhoneOS arm64 |
 |---|---|---|
@@ -60,7 +60,7 @@ GitHub Actions 会把可下载的应用保留 7 天。登录 GitHub，打开对�
 | 构建产物 | 平台与运行方式 |
 |---|---|
 | [StuntRally3 macOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610236578) | Apple Silicon，macOS 13.0 起，原生 arm64。已通过圆环赛道加载测试。解压后用 Finder 打开。这是采用 ad hoc 签名的开发构建；如需本机开发签名，可按下方步骤在 Xcode 运行。 |
-| [StuntRally3 iPhoneOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955421080/artifacts/16608839066) | 原生 iPhoneOS arm64，最低 iOS 15.0，SDK 18.5。无签名；个人设备使用下方 Xcode 签名流程。 |
+| [StuntRally3 iPhoneOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955421080/artifacts/16608839066) | 原生 iPhoneOS arm64，最低 iOS 15.0，SDK 18.5。此旧包仅作编译、架构与资源核验；部署请使用包含 `5d0fe62` 修复的源码和下方 Xcode 签名流程。 |
 | [SR-Editor3](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608/artifacts/16609560437) | Mac 赛道编辑器单独打包；与游戏放在同一个目录可供游戏启动。 |
 
 从克隆目录运行 `tools/apple/check-sdk.sh` 可以重做资源路径和 iPhone SDK 测试。完整移植采用上游手工构建使用的 Ogre v3-0、MyGUI ogre3 两个分支的固定提交。构建脚本分别生成静态库，游戏直接使用同一套头文件和库。资源读写使用 Ogre 配套的 FreeImage。其余依赖由独立的 Apple vcpkg manifest 管理，目标包含 Bullet 文件导入、SDL2、OpenAL Soft 和 Boost.Thread。上文第 2 节的空框由完整目标和真机测试决定。
