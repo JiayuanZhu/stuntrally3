@@ -241,6 +241,7 @@ THE SOFTWARE.
 
 int main(int argc, char * argv[]) {
     @autoreleasepool {
+        MainEntryPoints::args.all.assign(argv, argv + argc);
         return UIApplicationMain(argc, argv, nil, NSStringFromClass([AppDelegate class]));
     }
 }
