@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 script_dir=$(cd "$(dirname "$0")" && pwd)
-sdk=${1:?usage: check-engine.sh macosx|iphoneos engine-prefix work-directory}
+sdk=${1:?usage: check-engine.sh macosx|iphoneos|iphonesimulator engine-prefix work-directory}
 prefix=$(cd "${2:?missing engine prefix}" && pwd)
 mkdir -p "${3:?missing work directory}"
 work=$(cd "$3" && pwd)
 case "$sdk" in
     macosx) system=Darwin; deployment=13.0; platform=MACOS ;;
     iphoneos) system=iOS; deployment=15.0; platform=IOS ;;
+    iphonesimulator) system=iOS; deployment=15.0; platform=IOSSIMULATOR ;;
     *) echo "Unsupported SDK: $sdk" >&2; exit 2 ;;
 esac
 flags=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME="$system"

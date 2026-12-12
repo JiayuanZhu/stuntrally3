@@ -2,13 +2,13 @@
 # Compile the GUI and link Stunt Rally's static plugin loader against the installed SDK.
 set -euo pipefail
 script_dir=$(cd "$(dirname "$0")" && pwd)
-sdk=${1:?usage: build-mygui.sh macosx|iphoneos installed-engine work-directory}
+sdk=${1:?usage: build-mygui.sh macosx|iphoneos|iphonesimulator installed-engine work-directory}
 prefix=$(cd "${2:?missing engine prefix}" && pwd)
 mkdir -p "${3:?missing work directory}"
 work=$(cd "$3" && pwd)
 case "$sdk" in
     macosx) system=Darwin; deployment=13.0 ;;
-    iphoneos) system=iOS; deployment=15.0 ;;
+    iphoneos|iphonesimulator) system=iOS; deployment=15.0 ;;
     *) echo "Unknown SDK: $sdk" >&2; exit 2 ;;
 esac
 revision=a1490ffe01d503c31a00d8277007ffcb27a4258e

@@ -2,14 +2,14 @@
 # Run after preparing the native engine prefix and staging the real game content.
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-sdk=${1:?usage: build-game.sh macosx|iphoneos engine-prefix staged-content work-dir}
+sdk=${1:?usage: build-game.sh macosx|iphoneos|iphonesimulator engine-prefix staged-content work-dir}
 prefix=$(cd "${2:?missing engine prefix}" && pwd)
 content=$(cd "${3:?missing staged content}" && pwd)
 mkdir -p "${4:?missing work directory}"
 work=$(cd "$4" && pwd)
 case "$sdk" in
     macosx) platform=Darwin; deployment=13.0; editor=ON ;;
-    iphoneos) platform=iOS; deployment=15.0; editor=OFF ;;
+    iphoneos|iphonesimulator) platform=iOS; deployment=15.0; editor=OFF ;;
     *) echo "Unknown SDK: $sdk" >&2; exit 2 ;;
 esac
 vcpkg=${VCPKG_ROOT:?set VCPKG_ROOT to the checkout matching the Apple vcpkg.json baseline}
@@ -27,6 +27,7 @@ fi
 cmake -S "$repo" -B "$work/$sdk" "${flags[@]}"
 # Installing on a phone uses the same generated Xcode project with the user's signing team.
 args=()
+if [[ "$sdk" == iphonesimulator ]]; then args+=(-sdk iphonesimulator -destination "generic/platform=iOS Simulator"); fi
 if [[ -n "${SR_DEVELOPMENT_TEAM:-}" ]]; then args+=("DEVELOPMENT_TEAM=$SR_DEVELOPMENT_TEAM" -allowProvisioningUpdates)
 elif [[ "$sdk" == iphoneos ]]; then args+=(CODE_SIGNING_ALLOWED=NO); fi
 targets=(StuntRally3)

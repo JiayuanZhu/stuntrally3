@@ -2,11 +2,11 @@
 # Run on a Mac with Xcode, CMake 3.31 and Ninja on PATH.
 set -euo pipefail
 script_dir=$(cd "$(dirname "$0")" && pwd)
-sdk=${1:?usage: build-ogre.sh macosx|iphoneos work-directory}
+sdk=${1:?usage: build-ogre.sh macosx|iphoneos|iphonesimulator work-directory}
 work=${2:?missing work directory}
 case "$sdk" in
     macosx) ios=OFF; deployment=13.0; system=Darwin ;;
-    iphoneos) ios=ON; deployment=15.0; system=iOS ;;
+    iphoneos|iphonesimulator) ios=ON; deployment=15.0; system=iOS ;;
     *) echo "Unsupported SDK: $sdk" >&2; exit 2 ;;
 esac
 mkdir -p "$work"
