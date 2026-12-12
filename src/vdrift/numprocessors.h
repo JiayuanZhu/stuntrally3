@@ -1,7 +1,6 @@
 #pragma once
 
-namespace NUMPROCESSORS
-{
+#include <iostream>
 
 #if defined(WIN32) || defined(_WIN32) || defined (__WIN32) || defined(__WIN32__) \
 	|| defined (_WIN64) || defined(__CYGWIN__) || defined(__MINGW32__)
@@ -21,7 +20,9 @@ namespace NUMPROCESSORS
 	#error This development environment doesnt support pthreads or windows threads
 #endif
 
-	unsigned int GetNumProcessors()
+namespace NUMPROCESSORS
+{
+	inline unsigned int GetNumProcessors()
 	{
 #if defined(WIN32) || defined(_WIN32) || defined (__WIN32) || defined(__WIN32__) \
 		|| defined (_WIN64) || defined(__CYGWIN__) || defined(__MINGW32__)

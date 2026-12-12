@@ -16,7 +16,7 @@ flags=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSTEM_NAME="$system"
 cmake -S "$script_dir/engine-check" -B "$work/$sdk/check" "${flags[@]}" -DSR_APPLE_ENGINE_PREFIX="$prefix"
 cmake --build "$work/$sdk/check"
 exe="$work/$sdk/check/check-engine"
-xcrun lipo -verify_arch arm64 "$exe"
+xcrun lipo "$exe" -verify_arch arm64
 xcrun vtool -show-build "$exe" | tee "$work/$sdk/check/platform.txt"
 grep -Eq "platform $platform$" "$work/$sdk/check/platform.txt"
 if [[ "$sdk" == macosx ]]; then (cd "$work/$sdk/check" && ./check-engine); fi

@@ -79,6 +79,7 @@ jobs:
           name: ogre-${{ matrix.sdk }}-arm64
           path: ${{ runner.temp }}/engine-archive
       - name: Build game bundle
+        id: nativebuild
         run: |
           mkdir -p "$RUNNER_TEMP/engine"
           tar -xf "$RUNNER_TEMP/engine-archive/ogre-$SDK.tar.gz" -C "$RUNNER_TEMP/engine"
@@ -96,7 +97,7 @@ jobs:
             binary="$game/StuntRally3"; resources="$game"; platform=IOS
             test -d "$game/Main.storyboardc"
           fi
-          xcrun lipo -verify_arch arm64 "$binary"
+          xcrun lipo "$binary" -verify_arch arm64
           xcrun vtool -show-build "$binary" | grep -E "platform $platform$"
           test -f "$resources/data/tracks/TestC1-Circle/scene.xml"
           test -f "$resources/data/carsim/normal/cars/HI.car"
@@ -125,3 +126,6 @@ jobs:
           path: ${{ runner.temp }}/runtime
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify the installed engine with the game plugin loader
+        if: always() && (steps.nativebuild.outcome == 'failure' || steps.nativebuild.outcome == 'success')
+        run: tools/apple/check-engine.sh "$SDK" "$RUNNER_TEMP/engine" "$RUNNER_TEMP/link-test"
