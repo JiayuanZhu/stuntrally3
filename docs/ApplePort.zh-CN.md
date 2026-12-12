@@ -74,7 +74,7 @@ done
 open apple-work/game/iphoneos/StuntRally3.xcodeproj
 ```
 
-Mac 的构建目标含游戏和 SR-Editor3。iPhone 默认执行无签名编译，以便 CI 检查 arm64、SDK、storyboard 和资源。通过 Xcode 安装到手机时，在 Signing & Capabilities 设置自己的 Team 和唯一的 Bundle Identifier；命令行重建支持 `SR_DEVELOPMENT_TEAM`。各阶段的记录和可下载产物位于 fork 的 [引擎构建](https://github.com/JiayuanZhu/stuntrally3/actions/workflows/apple-engine.yml) 和 [游戏构建](https://github.com/JiayuanZhu/stuntrally3/actions/workflows/apple-game.yml)。仅成功上传的 ZIP 才是该次构建产物，支持的机型和驱动效果以第 4 节实测为准。
+Mac 的构建目标含游戏和 SR-Editor3。iPhone 默认执行无签名编译，以便 CI 检查 arm64、SDK、storyboard 和资源。通过 Xcode 安装到手机时，在 Signing & Capabilities 设置自己的 Team 和唯一的 Bundle Identifier；命令行重建时设置 `SR_DEVELOPMENT_TEAM` 为自己的 Team ID、`SR_APPLE_BUNDLE_PREFIX` 为自己的反向域名前缀，生成的标识为 `前缀.StuntRally3`。各阶段的记录和可下载产物位于 fork 的 [引擎构建](https://github.com/JiayuanZhu/stuntrally3/actions/workflows/apple-engine.yml) 和 [游戏构建](https://github.com/JiayuanZhu/stuntrally3/actions/workflows/apple-game.yml)。仅成功上传的 ZIP 才是该次构建产物，支持的机型和驱动效果以第 4 节实测为准。
 
 - [ ] **MacBook。** 在 Xcode 选择 My Mac，运行 StuntRally3；从 Finder 单独打开构建的应用，再运行编辑器。检查用户目录和首场比赛日志。把 Release .app 打成保留目录结构的 ZIP；若对外发布再处理发行签名与公证。
 - [ ] **iPhone。** 在游戏 target 的 Signing & Capabilities 选择自己的 Team、唯一 Bundle Identifier 和自动签名。连接并信任 iPhone，按系统提示开启 Developer Mode，在 Xcode 选该手机并运行。交付时记录 commit、机型、iOS 版本、签名渠道与所用资源版本。账号和签名材料保存在本机。[Apple 的设备运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)

@@ -21,6 +21,9 @@ flags=(-G Xcode -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_SYSTEM_NAME="$platform"
        -DVCPKG_INSTALLED_DIR="$work/packages"
        -DSR_APPLE_ENGINE_PREFIX="$prefix" -DSR_APPLE_CONTENT_DIR="$content"
        -DBUILD_EDITOR="$editor" -DBUILD_GAME_SERVER=OFF -DBUILD_TRANSL_TOOL=OFF)
+if [[ -n "${SR_APPLE_BUNDLE_PREFIX:-}" ]]; then
+    flags+=("-DSR_APPLE_BUNDLE_PREFIX=$SR_APPLE_BUNDLE_PREFIX")
+fi
 cmake -S "$repo" -B "$work/$sdk" "${flags[@]}"
 # Installing on a phone uses the same generated Xcode project with the user's signing team.
 args=()
