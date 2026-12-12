@@ -2,7 +2,7 @@
 
 目标是把原版 C++ 游戏编译为原生 macOS 和 iOS 应用，保留车辆物理、画面、车模及赛道格式。首选验证环境是 Apple Silicon MacBook 和一台支持 Metal 的真实 iPhone。Intel Mac 需要另行验证。
 
-**当前进度。** 已生成 macOS 和 iPhoneOS 的原生 arm64 游戏包。Mac 包在 Apple 的虚拟 Metal 设备上冷启动，并完成主菜单初始化。启动 HI 圆环比赛时，Metal 编译器发现大气着色器的类型名与定义不一致；已修复并提交复测。iPhone 包已用 Xcode 构建并单独解包核验，真实 iPhone 上的画面、触控及帧率待测。[Mac 运行日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608/artifacts/16609350390) · [着色器修复及复测](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48956556859) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
+**当前进度。** Mac 版已在 Apple Silicon 的虚拟 Metal 设备上完成两次启动。第一次从默认设置进入主菜单；第二次用 HI 载入 TestC1-Circle，日志出现 `Track ready: TestC1-Circle / HI`，随后继续编译绘制所需的着色器并渲染。实体 MacBook 上的按键驾驶、完整一圈和持续帧率待测。iPhoneOS 版已生成 arm64 应用包，真机签名安装和触控驾驶待测。[Mac 比赛验证](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257) · [原始游戏日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610136810) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
 
 | 已验证的开发步骤 | Mac arm64 | iPhoneOS arm64 |
 |---|---|---|
@@ -55,11 +55,11 @@ python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content
 
 ## 3. 两端的构建、启动与交付
 
-GitHub Actions 会把可下载的应用保留 7 天。登录 GitHub，打开对应构建页的 Artifacts。先解压 GitHub 的压缩包，再解压里面的 `.zip`，即可得到 `.app`。本轮链接记录了着色器修复前的版本，之后的构建使用同一产物名称。
+GitHub Actions 会把可下载的应用保留 7 天。登录 GitHub，打开对应构建页的 Artifacts。先解压 GitHub 的压缩包，再解压里面的 `.zip`，即可得到 `.app`。Mac 游戏选择通过圆环比赛测试的版本；iPhoneOS 和 Mac 编辑器分别记录构建或验包结果。
 
 | 构建产物 | 平台与运行方式 |
 |---|---|
-| [StuntRally3 macOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608/artifacts/16608354426) | Apple Silicon，macOS 13.0 起，原生 arm64。解压后可用 Finder 打开。若要在自己的开发环境重建，参见下方步骤。 |
+| [StuntRally3 macOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48957938257/artifacts/16610236578) | Apple Silicon，macOS 13.0 起，原生 arm64。已通过圆环赛道加载测试。解压后用 Finder 打开。这是采用 ad hoc 签名的开发构建；如需本机开发签名，可按下方步骤在 Xcode 运行。 |
 | [StuntRally3 iPhoneOS](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955421080/artifacts/16608839066) | 原生 iPhoneOS arm64，最低 iOS 15.0，SDK 18.5。无签名；个人设备使用下方 Xcode 签名流程。 |
 | [SR-Editor3](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48955905608/artifacts/16609560437) | Mac 赛道编辑器单独打包；与游戏放在同一个目录可供游戏启动。 |
 
@@ -107,9 +107,9 @@ cp "$track_source/preview/view.jpg" apple-content-custom/data/tracks/_previews/M
 
 | 验收项 | MacBook（型号 / macOS / commit） | iPhone（型号 / iOS / commit） |
 |---|---|---|
-| 冷启动至主菜单，无缺失插件、资源或材质错误 | 待测 | 待测 |
+| 冷启动至主菜单，无缺失插件、资源或材质错误 | 虚拟 Mac 完成菜单初始化；精简版有未随包赛事内容的提示，实体 MacBook 待测 | 待测 |
 | HI 在 Test1-Flat 上起步、刹停、复位，音频正确 | 待测 | 待测 |
-| TestC1-Circle 完成一圈；相同弯可控起漂、回正 | 待测，键盘或手柄 | 待测，多指触控 |
+| TestC1-Circle 完成一圈；相同弯可控起漂、回正 | 虚拟 Mac 已载入圆环；键盘或手柄驾驶一圈待测 | 待测，多指触控 |
 | 暂停、恢复、退出、再次载入；设置和记录持久化 | 待测 | 待测，含锁屏与解锁 |
 | For1-Slippery 连续 10 分钟，记画质、分辨率、帧时间中位数/P95、内存及热状态 | 待测 | 待测 |
 | Mac 编辑的新弯和自定义车漆在两端显示正确，碰撞与道路一致 | 待测 | 待测 |
