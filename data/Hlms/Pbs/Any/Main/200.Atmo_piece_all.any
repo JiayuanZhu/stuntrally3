@@ -29,7 +29,7 @@
 
 @property( syntax == metal )
 	@piece( SR3_AtmoStructDeclMetal )
-		, constant AtmoSettings &atmo [[buffer(CONST_SLOT_START+@value(atmosky_npr))]]
+		, constant SR3_AtmoSettings &atmo [[buffer(CONST_SLOT_START+@value(atmosky_npr))]]
 	@end
 @end
 
