@@ -29,6 +29,40 @@
 | TinyXML2 9.0.0、RapidJSON cci.20230929 | XML 解析用于游戏配置等；RapidJSON 类型出现在 Terra 材质加载接口。 | 随目标构建或供应兼容头文件；用实际 scene.xml、road.xml 和地形材质启动测试。[XML 使用](https://github.com/stuntrally/stuntrally3/blob/5252a03adf73be6bed4a9d9150466d2607dd16ce/src/common/data/TracksXml.cpp) · [JSON 使用](https://github.com/stuntrally/stuntrally3/blob/5252a03adf73be6bed4a9d9150466d2607dd16ce/src/Terra/Hlms/OgreHlmsJsonTerra.h) |
 | 传递依赖与平台专属项 | Conan 另列 libpng、libwebp、zlib、libalsa 版本覆盖；Debian 文档还列 FreeType、FreeImage、zzip 及桌面 X11/GL 包。 | 记录 Apple 构建中实际启用的字形与图片解码器。ALSA、X11 等属于 Linux 路线。Conan 的 override 本身不能证明最终 iOS 包会使用该库。[配方](https://github.com/stuntrally/stuntrally3/blob/5252a03adf73be6bed4a9d9150466d2607dd16ce/conanfile.py#L38) · [Linux 文档](https://github.com/stuntrally/stuntrally3/blob/5252a03adf73be6bed4a9d9150466d2607dd16ce/docs/Building.md) |
 
+### Conan 实际解析结果与 Apple 二进制缺口
+
+对本仓库的 conanfile.py 分别用 macOS arm64（13.0）和 iphoneos arm64（15.0）作为 host，指定 Apple Clang 16、C++17、libc++，并注册上游 CI 的 rigs-of-rods-deps 远端。用 `conan graph info` 加 `--build='*'` 在 Linux 上做源码构建方案解析，两端各得到 35 个目标库节点，名称和版本一致。构建工具在 Linux build profile 下解析，实际 Xcode 构建应在 Mac 上重新解析。此次记录于 2026-12-12，上游配方中的版本范围会随时间变化。[上游 Conan 配方](https://github.com/stuntrally/stuntrally3/blob/5252a03adf73be6bed4a9d9150466d2607dd16ce/conanfile.py) · [上游 CI 的远端配置](https://github.com/stuntrally/stuntrally3/blob/5252a03adf73be6bed4a9d9150466d2607dd16ce/.github/workflows/build-game.yml)
+
+| 用途 | 解析得到的库和版本 |
+|---|---|
+| 引擎、UI、输入、物理、联网 | ogre3d-next 3.0.0、mygui-next 2024.01、sdl 2.30.7、bullet3 3.25、enet 1.3.17 |
+| 音频 | openal-soft 1.22.2、ogg 1.3.5、vorbis 1.3.7 |
+| 字体、配置及通用库 | freetype 2.15.0、rapidjson cci.20230929、tinyxml 2.6.2、tinyxml2 9.0.0、boost 1.83.0、libbacktrace cci.20210118、libiconv 1.17 |
+| 图像解码、颜色与数学 | freeimage 3.18.0、libpng 1.6.40、libjpeg 9f、openjpeg 2.5.4、libwebp 1.3.2、openexr 3.5.5、imath 3.2.3、openjph 0.33.0、libtiff 4.7.2、libraw 0.22.3、lcms 2.19.1、jasper 4.2.9、jxrlib cci.20170615 |
+| 压缩与归档 | zziplib 0.13.80、zlib 1.3、bzip2 1.0.8、brotli 1.2.1、libdeflate 1.27、xz_utils 5.8.5、zstd 1.5.7 |
+
+已下载上游私有命名空间下的公开配方。Ogre 配方修订 `db502413a166e4e37500f38f0742f1ed` 在该远端只列出 Windows x86_64 预编译包。MyGUI 配方修订 `05c2536001c087067c0f3859e1e3c9c8` 只列出 Linux 和 Windows 包。两份配方均用 collect_libs 生成链接清单；Ogre 配方缺少对 `OGRE_BUILD_PLATFORM_APPLE_IOS` 的显式设置。MyGUI 还请求较早的 Ogre 版本，游戏根配方用 force=True 将其统一到 3.0.0。需要在同一 SDK 下从源码构建、显式启用 Metal、传递静态插件与系统 frameworks，并用真实链接结果验证符号。[Ogre 配方仓库](https://github.com/AnotherFoxGuy/conan-OGRE) · [Ogre 3.0.0 引擎源码](https://github.com/OGRECave/ogre-next/tree/v3.0.0)
+
+复查时使用独立 Conan 缓存，并从游戏仓库根目录运行下列命令。若要记录真实可下载的预编译包，将 graph info 的强制源码构建参数换成 `--build=missing`。
+
+```sh
+export CONAN_HOME="$(mktemp -d)"
+conan profile detect
+conan remote add rigs-of-rods-deps https://conan.cloudsmith.io/rigs-of-rods/deps/
+conan list 'ogre3d-next/3.0.0@anotherfoxguy/stable:*' -r rigs-of-rods-deps
+conan list 'mygui-next/2024.01@anotherfoxguy/stable:*' -r rigs-of-rods-deps
+for platform in mac iphone; do
+  if [ "$platform" = mac ]; then
+    set -- -s:h os=Macos -s:h os.version=13.0
+  else
+    set -- -s:h os=iOS -s:h os.sdk=iphoneos -s:h os.version=15.0
+  fi
+  conan graph info . "$@" -s:h arch=armv8 -s:h compiler=apple-clang \
+    -s:h compiler.version=16 -s:h compiler.libcxx=libc++ -s:h compiler.cppstd=17 \
+    --build='*' --format=json --out-file="$CONAN_HOME/$platform.json"
+done
+```
+
 ## 2. 源码逐项移植清单
 
 P0 为首次在真机画出原车和道路之前要处理的工作；P1 为达到可玩、可定制原型的工作；P2 为验证通过后再扩展的功能。表中“观察”取自代码，“验收”是本次建议。

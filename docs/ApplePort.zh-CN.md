@@ -2,7 +2,7 @@
 
 目标是把原版 C++ 游戏编译为原生 macOS 和 iOS 应用，保留车辆物理、画面、车模及赛道格式。首选验证环境是 Apple Silicon MacBook 和一台支持 Metal 的真实 iPhone。Intel Mac 需要另行验证。
 
-**当前可复现到资源准备阶段。** 这个 fork 有游戏和编辑器源码，能生成含正确默认赛道的首测资源目录。仓库还没有经过 Apple 编译、签名或实机验证的游戏包。下文的空框是移植开发和验收项；仅安装 Xcode、切换 CMake 平台还不能启动游戏。具体文件、库版本和每个问题的证据见[源码与依赖审计](ApplePortAudit.zh-CN.md)。
+**当前进度。** 已接入 Apple bundle 的 CMake 配置、UIKit 游戏入口和 Metal 选择。Xcode 16.4 的 macOS runner 已运行游戏的 `PATHS` 模块，在模拟的应用包内读取默认配置和 HI 的物理参数，并成功写入用户记录。相同模块用 iPhoneOS 18.5 SDK 链接为 arm64 iOS 可执行文件，最低系统版本 15.0，游戏的 Main.storyboard 编译通过。该测试只链接资源路径模块，完整游戏、编辑器、Metal 首帧与真机操控仍待验证。[Apple SDK 测试日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48952556208) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
 
 ## 1. 在 MacBook 上准备源码和内容
 
@@ -45,15 +45,17 @@ python3 stuntrally3/tools/apple/stage-content.py tracks3 apple-content
 
 ## 3. 两端的构建、启动与交付
 
-完成上面的构建改造后，在 Xcode 生成器下使用独立的 build 目录。下面给出配置形状，前缀变量指向第 2 节已经构建好的库，当前上游源码单独执行这些命令尚不足以生成可玩的 App。
+在 Mac 上可先从克隆目录执行 `tools/apple/check-sdk.sh` 重跑已通过的 SDK 检查。下面的整游戏命令从克隆目录的父目录执行，假设第 1 节生成了 apple-content，MAC_DEPS 和 IOS_DEPS 各自指向已适配目标 SDK 的 CMake 依赖安装前缀。完整构建仍待实测。
 
 ```sh
 cmake -S stuntrally3 -B build-mac -G Xcode \
   -DCMAKE_OSX_SYSROOT=macosx -DCMAKE_OSX_ARCHITECTURES=arm64 \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 -DSR_APPLE_CONTENT_DIR="$PWD/apple-content" \
   -DCMAKE_PREFIX_PATH="$MAC_DEPS" -DBUILD_EDITOR=ON \
   -DBUILD_GAME_SERVER=OFF -DBUILD_TRANSL_TOOL=OFF
 cmake -S stuntrally3 -B build-iphone -G Xcode \
   -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=iphoneos \
+  -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DSR_APPLE_CONTENT_DIR="$PWD/apple-content" \
   -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_PREFIX_PATH="$IOS_DEPS" \
   -DBUILD_EDITOR=OFF -DBUILD_GAME_SERVER=OFF -DBUILD_TRANSL_TOOL=OFF
 cmake --build build-mac --config Release --target StuntRally3 SR-Editor3
@@ -62,7 +64,7 @@ open build-iphone/StuntRally3.xcodeproj
 
 - [ ] **MacBook。** 在 Xcode 选择 My Mac，运行 StuntRally3；从 Finder 单独打开构建的应用，再运行编辑器。检查用户目录和首场比赛日志。把 Release .app 打成保留目录结构的 ZIP；若对外发布再处理发行签名与公证。
 - [ ] **iPhone。** 在游戏 target 的 Signing & Capabilities 选择自己的 Team、唯一 Bundle Identifier 和自动签名。连接并信任 iPhone，按系统提示开启 Developer Mode，在 Xcode 选该手机并运行。交付时记录 commit、机型、iOS 版本、签名渠道与所用资源版本。账号和签名材料保存在本机。[Apple 的设备运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
-- [ ] **后续重建。** 修改车模、贴图或赛道后，把同一份资源送入两个 bundle，在两台设备上记录同样的测试段。对外分发前逐项核对模型、声音、贴图来源，保留随附署名。[上游资产说明](data.md)
+- [ ] **后续重建。** 修改车模、贴图或赛道后，更新 apple-content，对两个应用执行 Xcode 的 Clean Build Folder 再 Build，使资源复制步骤重新执行，在两台设备上记录同样的测试段。对外分发前逐项核对模型、声音、贴图来源，保留随附署名。[上游资产说明](data.md)
 
 ## 4. 设备验收记录
 
