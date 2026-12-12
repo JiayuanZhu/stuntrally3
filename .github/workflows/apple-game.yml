@@ -113,3 +113,15 @@ jobs:
           name: SR-Editor3-macosx-arm64
           path: ${{ runner.temp }}/SR-Editor3-macosx.zip
           retention-days: 7
+      - name: Launch Mac game and load the Circle race
+        if: matrix.sdk == 'macosx'
+        run: |
+          game=$(find "$RUNNER_TEMP/game/$SDK/bin" -name StuntRally3.app -type d)
+          python3 tools/apple/check-mac-race.py "$game" "$RUNNER_TEMP/runtime"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.sdk == 'macosx'
+        with:
+          name: macos-runtime-logs
+          path: ${{ runner.temp }}/runtime
+          if-no-files-found: ignore
+          retention-days: 7

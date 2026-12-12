@@ -883,6 +883,7 @@ void App::NewGameDoLoad()
 	{
 		//  Loading finished
 		bLoading = false;
+		LogO("Track ready: " + pSet->game.track + " / " + pSet->game.car[0]);
 		// #ifdef DEBUG  //todo: doesnt hide later, why?
 		// LoadingOff();
 		// #endif

@@ -4,6 +4,11 @@
 
 **当前进度。** 已接入 Apple bundle 的 CMake 配置、UIKit 游戏入口和 Metal 选择。Xcode 16.4 的 macOS runner 已运行游戏的 `PATHS` 模块，在模拟的应用包内读取默认配置和 HI 的物理参数，并成功写入用户记录。相同模块用 iPhoneOS 18.5 SDK 链接为 arm64 iOS 可执行文件，最低系统版本 15.0，游戏的 Main.storyboard 编译通过。该测试只链接资源路径模块，完整游戏、编辑器、Metal 首帧与真机操控仍待验证。[Apple SDK 测试日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48952556208) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
 
+| 已验证的开发步骤 | Mac arm64 | iPhoneOS arm64 |
+|---|---|---|
+| 游戏路径模块和 UIKit 触控代码的 SDK 检查 | 运行路径读写检查 | 触控代码链接、storyboard 编译；真机输入待测。[日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48953907830) |
+| 游戏通用库（物理、音频、输入、网络、配置） | 已按目标 SDK 构建 | 已按目标 SDK 构建。使用 Bullet 3.25（extras）、SDL 2.30.9、OpenAL Soft 1.23.1、Ogg 1.3.5、Vorbis 1.3.7、ENet 1.3.18、Boost 1.86.0、TinyXML2 10.0.0。旧尝试最后停在下载引擎包，依赖编译步骤均通过。[两端构建记录](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48953498926) |
+
 ## 1. 在 MacBook 上准备源码和内容
 
 安装含 macOS、iOS SDK 的完整 Xcode，打开一次并完成组件安装。另需 Git、Python 3、CMake（Xcode generator）。以下命令可确认实际使用的工具与 SDK。
