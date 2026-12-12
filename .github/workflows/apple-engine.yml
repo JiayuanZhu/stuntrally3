@@ -20,8 +20,23 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/tools"
           "$RUNNER_TEMP/tools/bin/pip" install cmake==3.31.6 ninja==1.11.1.4
           echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - name: Prepare compiler cache
+        run: |
+          command -v ccache || brew install ccache
+          echo "CCACHE_DIR=$RUNNER_TEMP/ogre-ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_MAXSIZE=500M" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ogre-ccache
+          key: ogre-v1-${{ matrix.sdk }}-${{ github.run_id }}
+          restore-keys: ogre-v1-${{ matrix.sdk }}-
       - name: Build Ogre with Metal and game components
         run: tools/apple/build-ogre.sh "${{ matrix.sdk }}" "$RUNNER_TEMP/sr-engine"
+      - uses: actions/cache/save@v4
+        if: success() || failure()
+        with:
+          path: ${{ runner.temp }}/ogre-ccache
+          key: ogre-v1-${{ matrix.sdk }}-${{ github.run_id }}
       - name: Package headers and libraries
         run: tar -C "$RUNNER_TEMP/sr-engine/${{ matrix.sdk }}/install" -czf "$RUNNER_TEMP/ogre-${{ matrix.sdk }}.tar.gz" .
       - uses: actions/upload-artifact@v4

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run on a Mac with Xcode, CMake 3.31 and Ninja on PATH.
 set -euo pipefail
+script_dir=$(cd "$(dirname "$0")" && pwd)
 sdk=${1:?usage: build-ogre.sh macosx|iphoneos work-directory}
 work=${2:?missing work directory}
 case "$sdk" in
@@ -24,9 +25,16 @@ fetch_source() {
 fetch_source ogre OGRECave/ogre-next 4c97d03a2c2b94281013d5ba6124dbd7ec375ebd
 fetch_source freetype freetype/freetype 42608f77f20749dd6ddc9e0536788eaad70ea4b5
 fetch_source rapidjson Tencent/rapidjson f9d53419e912910fd8fa57d5705fa41425428c35
+patch="$script_dir/patches/ogre-ios-sysroot.patch"
+if ! git -C "$work/src/ogre" apply --reverse --check "$patch" 2>/dev/null; then
+    git -C "$work/src/ogre" apply "$patch"
+fi
 common=(-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64
         -DCMAKE_SYSTEM_NAME="$system" -DCMAKE_OSX_SYSROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
         -DCMAKE_OSX_DEPLOYMENT_TARGET="$deployment" -DCMAKE_INSTALL_PREFIX="$prefix")
+if command -v ccache >/dev/null; then
+    common+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+fi
 cp -R "$work/src/rapidjson/include/rapidjson" "$prefix/include/"
 cmake -S "$work/src/freetype" -B "$work/$sdk/freetype" "${common[@]}" \
     -DBUILD_SHARED_LIBS=OFF -DFT_DISABLE_BZIP2=ON -DFT_DISABLE_BROTLI=ON \
@@ -40,11 +48,13 @@ cmake -S "$work/src/ogre" -B "$build" "${common[@]}" \
     -DOGRE_BUILD_RENDERSYSTEM_GL3PLUS=OFF -DOGRE_BUILD_RENDERSYSTEM_VULKAN=OFF \
     -DOGRE_BUILD_TOOLS=OFF -DOGRE_BUILD_SAMPLES2=OFF -DOGRE_BUILD_TESTS=OFF \
     -DOGRE_CONFIG_THREAD_PROVIDER=0 -DOGRE_CONFIG_THREADS=0 \
-    -DOGRE_CONFIG_ENABLE_JSON=ON -DRapidjson_INCLUDE_DIR="$prefix/include" \
+    -DOGRE_DEPENDENCIES_DIR="$prefix" -DCMAKE_FIND_ROOT_PATH="$prefix" -DOGRE_CONFIG_ENABLE_JSON=ON \
     -DFREETYPE_INCLUDE_DIR="$prefix/include/freetype2" \
     -DFREETYPE_FT2BUILD_INCLUDE_DIR="$prefix/include/freetype2" \
     -DFREETYPE_LIBRARY_REL="$prefix/lib/libfreetype.a" \
     -DOGRE_CONFIG_ENABLE_STBI=ON -DOGRE_CONFIG_ENABLE_FREEIMAGE=OFF -DOGRE_CONFIG_ENABLE_ZIP=OFF \
     -DOGRE_BUILD_COMPONENT_PLANAR_REFLECTIONS=ON -DOGRE_BUILD_COMPONENT_OVERLAY=ON \
     -DOGRE_BUILD_COMPONENT_HLMS_PBS=ON -DOGRE_BUILD_COMPONENT_HLMS_UNLIT=ON
+# Materials require JSON even when Ogre would otherwise treat it as optional.
+grep -Eq '^#define OGRE_NO_JSON +0' "$build/include/OgreBuildSettings.h"
 cmake --build "$build" --target install
