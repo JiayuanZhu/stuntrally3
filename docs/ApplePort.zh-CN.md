@@ -2,12 +2,16 @@
 
 目标是把原版 C++ 游戏编译为原生 macOS 和 iOS 应用，保留车辆物理、画面、车模及赛道格式。首选验证环境是 Apple Silicon MacBook 和一台支持 Metal 的真实 iPhone。Intel Mac 需要另行验证。
 
-**当前进度。** 已接入 Apple bundle 的 CMake 配置、UIKit 游戏入口和 Metal 选择。Xcode 16.4 的 macOS runner 已运行游戏的 `PATHS` 模块，在模拟的应用包内读取默认配置和 HI 的物理参数，并成功写入用户记录。相同模块用 iPhoneOS 18.5 SDK 链接为 arm64 iOS 可执行文件，最低系统版本 15.0，游戏的 Main.storyboard 编译通过。该测试只链接资源路径模块，完整游戏、编辑器、Metal 首帧与真机操控仍待验证。[Apple SDK 测试日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48952556208) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
+**当前进度。** 已接入 Apple bundle 的 CMake 配置、UIKit 游戏入口和 Metal 选择。Xcode 16.4 的 macOS runner 已运行游戏的 `PATHS` 模块，在模拟的应用包内读取默认配置和 HI 的物理参数，并成功写入用户记录。相同模块用 iPhoneOS 18.5 SDK 链接为 arm64 iOS 可执行文件，最低系统版本 15.0，游戏的 Main.storyboard 编译通过。完整游戏、编辑器、Metal 首帧与真机操控见下表与设备验收记录。[Apple SDK 测试日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48952556208) · [源码与依赖审计](ApplePortAudit.zh-CN.md)
 
 | 已验证的开发步骤 | Mac arm64 | iPhoneOS arm64 |
 |---|---|---|
 | 游戏路径模块和 UIKit 触控代码的 SDK 检查 | 运行路径读写检查 | 触控代码链接、storyboard 编译；真机输入待测。[日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48953907830) |
 | 游戏通用库（物理、音频、输入、网络、配置） | 已按目标 SDK 构建 | 已按目标 SDK 构建。使用 Bullet 3.25（extras）、SDL 2.30.9、OpenAL Soft 1.23.1、Ogg 1.3.5、Vorbis 1.3.7、ENet 1.3.18、Boost 1.86.0、TinyXML2 10.0.0。旧尝试最后停在下载引擎包，依赖编译步骤均通过。[两端构建记录](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48953498926) |
+
+引擎安装包已生成。两个 SDK 各包含 15 个静态库，其中有 OgreMain、Metal、PBS、Unlit、Overlay、PlanarReflections、ParticleFX、MyGUI、FreeType 和 FreeImage。逐一检查包内的 Mach-O 对象，macOS 的 1,098 个对象与 iPhoneOS 的 1,100 个对象均为 arm64 且平台标记正确。两个 SDK 都已用这些静态库链接出包含游戏插件加载器的测试程序。原引擎任务最后在 lipo 命令参数顺序处报错，修复后的命令已加入整游戏构建。[两套安装包与链接日志](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954140274)
+
+游戏和编辑器的 Xcode 工程已能够配置，首轮整游戏编译在两个平台都发现了同一处源码错误。原 numprocessors.h 把系统头放在 C++ 命名空间内，导致物理模块访问不到 gettimeofday。fork 已修复并启动整游戏复测。能否进入菜单、载入赛道和完成一圈仍需要分别验证。[首轮整游戏编译](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954034215) · [修复后构建](https://github.com/JiayuanZhu/stuntrally3/actions/runs/48954470225)
 
 ## 1. 在 MacBook 上准备源码和内容
 
