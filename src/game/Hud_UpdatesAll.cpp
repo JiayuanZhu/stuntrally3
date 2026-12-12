@@ -341,7 +341,7 @@ public:
 	int id;
 	float dist;
 	
-	bool operator<(const LiCol& other)
+	bool operator<(const LiCol& other) const
 	{
 		return dist < other.dist;
 	}
